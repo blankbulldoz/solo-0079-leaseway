@@ -1,0 +1,2692 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "网络相关",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "代码重构",
+    "依赖升级与迁移",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "DHCPv4 录制、租约账簿、容量和候选双重重放提供多个独立的新能力接入点",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/archive/handoff.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "用 HTTP 与 Chrome 核对事件截止、候选与凭据后，基线暂无达到登记难度且有可复现证据的缺陷。"
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "帧、容量视图和交接比较复用回放，可考察状态投影边界与结果契约，本批未占用名额。",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "地址池、监听核对和候选对照已有完整用户工作流及交互不变量",
+      "source_anchors": [
+        "leaseway/insight/evidence.py",
+        "leaseway/insight/comparison.py",
+        "web/app.js"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "回放目前从空登记开始，旧 DHCP 租约可迁为可携带的初始状态。录制规范、到期与摘要是兼容检查边界。",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/archive/handoff.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "真实生产入口可用独立回放、监听结果和交接复核进行边界验收",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/archive/handoff.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "可以围绕旧候选、观察覆盖与接班复核写场景式手册，现有流程无需本批新增题面。",
+      "source_anchors": [
+        "README.md",
+        "PROJECT_SPEC.md",
+        "leaseway/recording/document.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "事件顺序、过期优先和观察覆盖的真实实现会影响值班结论",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/insight/evidence.py",
+        "PROJECT_SPEC.md"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "园区示例含池耗尽、拒绝和未知观察，可组合线索诊断。分析名额用于评议现有总序与双采集点闭区间之间的契约。",
+      "source_anchors": [
+        "leaseway/insight/relays.py",
+        "leaseway/insight/addresses.py",
+        "leaseway/insight/comparison.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "可讨论本机接班运行的数据目录换机和恢复演练，本批未选。",
+      "source_anchors": [
+        "leaseway/__main__.py",
+        "leaseway/web/server.py",
+        "leaseway/archive/store.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "交接包和独立复核结果可作为网络值班材料的来源，本批优先做可执行迁移。",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "web/app.js",
+        "README.md"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15,
+      "依赖升级与迁移": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "recording",
+      "label": "归一化录制",
+      "relations": [
+        "recording.has.scope",
+        "recording.has.event",
+        "recording.has.observation"
+      ],
+      "invariants": [
+        "内容摘要稳定",
+        "事件位置唯一",
+        "窗口半开"
+      ]
+    },
+    {
+      "id": "scope",
+      "label": "地址作用域",
+      "relations": [
+        "scope.has.range",
+        "scope.has.reservation"
+      ],
+      "invariants": [
+        "前缀不重叠",
+        "网关不分配",
+        "范围不重叠"
+      ]
+    },
+    {
+      "id": "attachment",
+      "label": "中继附着",
+      "relations": [
+        "attachment.selects.scope"
+      ],
+      "invariants": [
+        "键唯一",
+        "未知与停用可区分"
+      ]
+    },
+    {
+      "id": "event",
+      "label": "交换事件",
+      "relations": [
+        "event.belongs_to.recording",
+        "event.uses.attachment"
+      ],
+      "invariants": [
+        "事件 ID 唯一",
+        "同刻 seq 唯一"
+      ]
+    },
+    {
+      "id": "offer",
+      "label": "地址提议",
+      "relations": [
+        "offer.occupies.address"
+      ],
+      "invariants": [
+        "仅客户端有效",
+        "不重复延长"
+      ]
+    },
+    {
+      "id": "claim",
+      "label": "租约绑定",
+      "relations": [
+        "claim.belongs_to.client",
+        "claim.uses.address"
+      ],
+      "invariants": [
+        "同作用域终端至多一地址",
+        "过期先于同刻事件"
+      ]
+    },
+    {
+      "id": "observation",
+      "label": "监听答复",
+      "relations": [
+        "observation.references.event"
+      ],
+      "invariants": [
+        "不修改账簿",
+        "覆盖外为未知"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "交接凭据",
+      "relations": [
+        "handoff.contains.recording",
+        "handoff.contains.comparison"
+      ],
+      "invariants": [
+        "内容摘要可复核",
+        "结果可独立重算"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "address",
+      "states": [
+        "free",
+        "offered",
+        "bound",
+        "held"
+      ],
+      "transitions": [
+        "free->offered",
+        "offered->bound",
+        "offered->free",
+        "bound->free",
+        "bound->held",
+        "held->free",
+        "offered->held"
+      ],
+      "invariants": [
+        "同作用域地址至多一状态"
+      ]
+    },
+    {
+      "subject": "proposal_lifetime",
+      "states": [
+        "open",
+        "accepted",
+        "abandoned",
+        "declined"
+      ],
+      "transitions": [
+        "open->accepted",
+        "open->abandoned",
+        "open->declined"
+      ],
+      "invariants": [
+        "同一提议不延长；最迟在截止时刻失效"
+      ]
+    },
+    {
+      "subject": "attachment_resolution",
+      "states": [
+        "presented",
+        "resolved",
+        "disabled",
+        "unknown"
+      ],
+      "transitions": [
+        "presented->resolved",
+        "presented->disabled",
+        "presented->unknown"
+      ],
+      "invariants": [
+        "附着映射决定作用域"
+      ]
+    },
+    {
+      "subject": "recording",
+      "states": [
+        "raw",
+        "normalized",
+        "stored",
+        "replayed"
+      ],
+      "transitions": [
+        "raw->normalized",
+        "normalized->stored",
+        "stored->replayed"
+      ],
+      "invariants": [
+        "规范内容摘要稳定"
+      ]
+    },
+    {
+      "subject": "handoff",
+      "states": [
+        "computed",
+        "sealed",
+        "verified",
+        "rejected"
+      ],
+      "transitions": [
+        "computed->sealed",
+        "sealed->verified",
+        "sealed->rejected"
+      ],
+      "invariants": [
+        "复核前重新计算"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "版本化与审计",
+      "occupied_by": [
+        "recording",
+        "handoff"
+      ],
+      "available": false
+    },
+    {
+      "family": "并发与锁",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "恢复与回滚",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "导出与冻结",
+      "occupied_by": [
+        "handoff"
+      ],
+      "available": false
+    },
+    {
+      "family": "批量事务",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "调度与分配",
+      "occupied_by": [
+        "selection"
+      ],
+      "available": false
+    },
+    {
+      "family": "证据与核对",
+      "occupied_by": [
+        "observation"
+      ],
+      "available": false
+    },
+    {
+      "family": "协议语义",
+      "occupied_by": [
+        "exchange-policy"
+      ],
+      "available": false
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "reservation-policy",
+      "anchor": "leaseway/engine/selection.py offer_address",
+      "entry": "终端发现和绑定前的候选地址选择",
+      "distinct_outcome": "按新的保留/分配规则复盘地址结果",
+      "mechanism": "deterministic_recompute"
+    },
+    {
+      "id": "capacity-view",
+      "anchor": "leaseway/insight/capacity.py snapshot",
+      "entry": "地址池时间点容量",
+      "distinct_outcome": "面向新的资源维度显示容量与压力",
+      "mechanism": "derived_validity"
+    },
+    {
+      "id": "lease-state",
+      "anchor": "leaseway/engine/registry.py LeaseRegistry.put",
+      "entry": "地址状态变化",
+      "distinct_outcome": "新增租约状态或回收规则",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "event-order",
+      "anchor": "leaseway/engine/replay.py replay",
+      "entry": "离散时钟事件回放",
+      "distinct_outcome": "新的时间或批处理语义",
+      "mechanism": "deterministic_recompute"
+    },
+    {
+      "id": "attachment-resolver",
+      "anchor": "leaseway/recording/attachment.py resolve",
+      "entry": "中继线路到作用域归属",
+      "distinct_outcome": "附加链路归属和拒绝证据",
+      "mechanism": "policy_resolution"
+    },
+    {
+      "id": "evidence-window",
+      "anchor": "leaseway/insight/evidence.py listening_report",
+      "entry": "监听覆盖和答复匹配",
+      "distinct_outcome": "新的不确定性或观察匹配结果",
+      "mechanism": "evidence_boundary"
+    },
+    {
+      "id": "comparison-run",
+      "anchor": "leaseway/insight/comparison.py compare",
+      "entry": "基线和候选双重回放",
+      "distinct_outcome": "新的候选配置差异",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "handoff-package",
+      "anchor": "leaseway/archive/handoff.py package",
+      "entry": "录制与结果的交接封装",
+      "distinct_outcome": "新的独立复核材料",
+      "mechanism": "content_addressing"
+    },
+    {
+      "id": "content-store",
+      "anchor": "leaseway/archive/store.py ContentStore.save",
+      "entry": "本地内容寻址写入",
+      "distinct_outcome": "新的存储/迁移后兼容结果",
+      "mechanism": "atomic_write"
+    },
+    {
+      "id": "address-history",
+      "anchor": "leaseway/insight/addresses.py address_history",
+      "entry": "地址状态履历",
+      "distinct_outcome": "新的审计查询",
+      "mechanism": "provenance_trace"
+    },
+    {
+      "id": "relay-report",
+      "anchor": "leaseway/insight/relays.py attachment_report",
+      "entry": "附着与处理原因",
+      "distinct_outcome": "新的归因观察",
+      "mechanism": "diagnostic_projection"
+    },
+    {
+      "id": "http-ingress",
+      "anchor": "leaseway/web/routes.py route",
+      "entry": "浏览器和 JSON API",
+      "distinct_outcome": "新的可操作网络复盘入口",
+      "mechanism": "bounded_input"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "replay-lease",
+      "description": "到期处理与同刻度请求的先后会改变地址是否可提议",
+      "observable_failure": "同一录制得到不同地址所有权"
+    },
+    {
+      "workflow_id": "attachment-report",
+      "description": "ciaddr 可见但中继附着未知或停用",
+      "observable_failure": "错误把报文归入可用作用域"
+    },
+    {
+      "workflow_id": "capacity-board",
+      "description": "保留地址空闲、共享动态地址和隔离地址要分开计数",
+      "observable_failure": "容量余量掩盖可供地址不足"
+    },
+    {
+      "workflow_id": "frame-inspection",
+      "description": "中间刻度必须只纳入此前事件和已生效到期",
+      "observable_failure": "单刻度视图泄漏未来状态"
+    },
+    {
+      "workflow_id": "address-history",
+      "description": "一地址在提议、绑定、释放和隔离间变化",
+      "observable_failure": "履历丢失源事件或伪造持续绑定"
+    },
+    {
+      "workflow_id": "listening-evidence",
+      "description": "监听覆盖决定缺失答复可否下结论",
+      "observable_failure": "覆盖外材料被当作未收到"
+    },
+    {
+      "workflow_id": "candidate-compare",
+      "description": "候选池变化同时影响地址选择、租期和容量峰值",
+      "observable_failure": "只比较最终计数而漏答复变化"
+    },
+    {
+      "workflow_id": "handoff-seal",
+      "description": "内容摘要、候选设置和重算结果必须互相绑定",
+      "observable_failure": "交接文件可改而仍显示通过"
+    },
+    {
+      "workflow_id": "import-recording",
+      "description": "规范化校验与内容保存需要保持相同输入身份",
+      "observable_failure": "未验证内容被保存为可复核录制"
+    },
+    {
+      "workflow_id": "http-browser-entry",
+      "description": "JSON 边界需限制大小、类型和请求超时而保持浏览器可用",
+      "observable_failure": "错误输入造成异常状态或无界等待"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "a01",
+      "task_type": "功能开发",
+      "capability_family": "候选重放",
+      "subject": "分期退池",
+      "state": "活动绑定覆盖投产窗口",
+      "invariant": "每批截止后无待迁地址",
+      "observable": "找到满足逐刻度约束的投产刻度或证据",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/recording/overlay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/overlay.py",
+          "leaseway/insight/comparison.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "compare",
+          "replay"
+        ]
+      },
+      "extension_seam_id": "comparison-run"
+    },
+    {
+      "id": "a02",
+      "task_type": "功能开发",
+      "capability_family": "协议语义",
+      "subject": "主备服务交接",
+      "state": "快照后主节点仍可续租",
+      "invariant": "备节点只用有证明的前缀水位和占用资料",
+      "observable": "两侧答复与待核地址范围",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "extension_seam_id": "lease-state"
+    },
+    {
+      "id": "a03",
+      "task_type": "功能开发",
+      "capability_family": "跨域移动",
+      "subject": "跨录制身份关联",
+      "state": "标识复用且录制时间重叠",
+      "invariant": "可证关联保留冲突及未知",
+      "observable": "移动轨迹和候选身份关联",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/registry.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/registry.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "replay",
+          "board"
+        ]
+      },
+      "extension_seam_id": "address-history"
+    },
+    {
+      "id": "a04",
+      "task_type": "功能开发",
+      "capability_family": "资源容量",
+      "subject": "IPv6 前缀委派",
+      "state": "混合长度且前缀已弃用仍有效",
+      "invariant": "在有效期内阻止重叠",
+      "observable": "块级容量、委派生命周期和冲突解释",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "extension_seam_id": "capacity-view"
+    },
+    {
+      "id": "a05",
+      "task_type": "功能开发",
+      "capability_family": "事件时间",
+      "subject": "客户端休眠演练",
+      "state": "有界睡眠覆盖续租及到期",
+      "invariant": "仅模拟终端错过的交换",
+      "observable": "标出首个无法延用原地址的时刻",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "extension_seam_id": "event-order"
+    },
+    {
+      "id": "a06",
+      "task_type": "功能开发",
+      "capability_family": "中继附着",
+      "subject": "多站点作用域委任",
+      "state": "相同 circuit 出现在独立中继组",
+      "invariant": "作用域判定始终有站点归属",
+      "observable": "委任覆盖冲突和未委任线路",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/recording/attachment.py",
+        "leaseway/insight/relays.py",
+        "leaseway/engine/exchange.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/attachment.py",
+          "leaseway/insight/relays.py",
+          "leaseway/engine/exchange.py"
+        ],
+        "functions": [
+          "attachment_report",
+          "apply_exchange"
+        ]
+      },
+      "extension_seam_id": "attachment-resolver"
+    },
+    {
+      "id": "a07",
+      "task_type": "功能开发",
+      "capability_family": "证据与核对",
+      "subject": "监听盲区补采计划",
+      "state": "覆盖不足且采集时段有限",
+      "invariant": "优先消除会改变租约归属结论的未知",
+      "observable": "形成有证据收益的采集窗口",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "extension_seam_id": "evidence-window"
+    },
+    {
+      "id": "a08",
+      "task_type": "功能开发",
+      "capability_family": "地址所有权",
+      "subject": "释放前地址冲突演练",
+      "state": "隔离与重新分配跨同一地址",
+      "invariant": "区分观测冲突和有效绑定",
+      "observable": "给出地址可安全重试的原因与边界",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/insight/addresses.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/addresses.py",
+          "leaseway/engine/registry.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "address_history",
+          "replay"
+        ]
+      },
+      "extension_seam_id": "address-history"
+    },
+    {
+      "id": "a09",
+      "task_type": "功能开发",
+      "capability_family": "协议语义",
+      "subject": "临时池溢出编组",
+      "state": "业务组在主池耗尽后申请备用池",
+      "invariant": "已有绑定直到自身状态关闭",
+      "observable": "记录编组与回收的所有权链",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "extension_seam_id": "reservation-policy"
+    },
+    {
+      "id": "a10",
+      "task_type": "功能开发",
+      "capability_family": "导入规范",
+      "subject": "续班录制拼接",
+      "state": "同一事件被首尾相接两份录制记录",
+      "invariant": "接续必须保留状态水位和来源",
+      "observable": "可回放跨班录制及缺口提示",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/recording/events.py",
+        "leaseway/archive/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/document.py",
+          "leaseway/recording/events.py",
+          "leaseway/archive/store.py"
+        ],
+        "functions": [
+          "load_recording",
+          "save"
+        ]
+      },
+      "extension_seam_id": "event-order"
+    },
+    {
+      "id": "a11",
+      "task_type": "功能开发",
+      "capability_family": "事件时间",
+      "subject": "相对计时器轨迹输入",
+      "state": "终端记录续租相对等待",
+      "invariant": "忽略休眠时段仍不可越过绝对到期",
+      "observable": "终端可重试窗口与对齐记录",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "extension_seam_id": "event-order"
+    },
+    {
+      "id": "a12",
+      "task_type": "功能开发",
+      "capability_family": "资源容量",
+      "subject": "临时事件窗口预留",
+      "state": "地址需要在活动前后恢复动态分配",
+      "invariant": "分配、保留和活动绑定不可相互覆盖",
+      "observable": "临时预留生效计划",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "extension_seam_id": "reservation-policy"
+    },
+    {
+      "id": "a13",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "交接凭据批次审批",
+      "state": "多作用域同批待共享结果",
+      "invariant": "共同引用互相兼容的录制与候选",
+      "observable": "可独立复算的整批交接清单",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "leaseway/archive/encoding.py",
+        "leaseway/insight/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/handoff.py",
+          "leaseway/archive/encoding.py",
+          "leaseway/insight/comparison.py"
+        ],
+        "functions": [
+          "verify",
+          "digest",
+          "compare"
+        ]
+      },
+      "extension_seam_id": "handoff-package"
+    },
+    {
+      "id": "a14",
+      "task_type": "功能开发",
+      "capability_family": "帧一致性",
+      "subject": "中继维护时段排演",
+      "state": "维护窗口暂时停用活跃线路",
+      "invariant": "离线帧区分无路由与无租约",
+      "observable": "停用前后恢复的帧和影响端点",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/insight/frames.py",
+        "leaseway/engine/replay.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/frames.py",
+          "leaseway/engine/replay.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "frame",
+          "replay",
+          "inspect"
+        ]
+      },
+      "extension_seam_id": "attachment-resolver"
+    },
+    {
+      "id": "a15",
+      "task_type": "功能开发",
+      "capability_family": "跨域移动",
+      "subject": "双接入预案",
+      "state": "两个作用域同时为同一移动端分配",
+      "invariant": "允许按来源分别保有并暴露交叠",
+      "observable": "显示换网期间连续可用和失联区间",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/registry.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/registry.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "replay",
+          "board"
+        ]
+      },
+      "extension_seam_id": "lease-state"
+    },
+    {
+      "id": "a16",
+      "task_type": "功能优化",
+      "capability_family": "候选重放",
+      "subject": "候选中继拓扑归因",
+      "state": "线路重定向导致随后无改动线路出现差异",
+      "invariant": "变更原因可追溯到先前的租约占用",
+      "observable": "对照差异链",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/recording/overlay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/overlay.py",
+          "leaseway/insight/comparison.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "compare",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "candidate-compare"
+      ]
+    },
+    {
+      "id": "a17",
+      "task_type": "功能优化",
+      "capability_family": "证据与核对",
+      "subject": "批量答复核对",
+      "state": "实见答复缺事件编号且窗口重叠",
+      "invariant": "一条证据不重复分配",
+      "observable": "唯一配对和多解边界",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "listening-evidence"
+      ]
+    },
+    {
+      "id": "a18",
+      "task_type": "功能优化",
+      "capability_family": "资源容量",
+      "subject": "分组可分配容量",
+      "state": "不同客户能用的地址集合重叠",
+      "invariant": "不能把同一地址承诺给多个并发请求",
+      "observable": "最小短缺范围和受影响组",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "capacity-board"
+      ]
+    },
+    {
+      "id": "a19",
+      "task_type": "功能优化",
+      "capability_family": "中继附着",
+      "subject": "中继报告汇总",
+      "state": "同作用域多线路及多个拒绝原因",
+      "invariant": "计数可下钻回唯一事件",
+      "observable": "分线路和按原因的核对入口",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/recording/attachment.py",
+        "leaseway/insight/relays.py",
+        "leaseway/engine/exchange.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/attachment.py",
+          "leaseway/insight/relays.py",
+          "leaseway/engine/exchange.py"
+        ],
+        "functions": [
+          "attachment_report",
+          "apply_exchange"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a20",
+      "task_type": "功能优化",
+      "capability_family": "帧一致性",
+      "subject": "重复帧查询",
+      "state": "大刻度跨度且紧邻租约到期",
+      "invariant": "快进结果仍对应准确时点",
+      "observable": "前进和回退返回一致帧",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/insight/frames.py",
+        "leaseway/engine/replay.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/frames.py",
+          "leaseway/engine/replay.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "frame",
+          "replay",
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "frame-inspection"
+      ]
+    },
+    {
+      "id": "a21",
+      "task_type": "功能优化",
+      "capability_family": "地址所有权",
+      "subject": "地址履历分段",
+      "state": "同一地址反复续租和换主",
+      "invariant": "摘要不能吞并所有权断点",
+      "observable": "区间摘要与可回查具体交换",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/insight/addresses.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/addresses.py",
+          "leaseway/engine/registry.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "address_history",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "address-history"
+      ]
+    },
+    {
+      "id": "a22",
+      "task_type": "功能优化",
+      "capability_family": "事件时间",
+      "subject": "周期空闲扫描",
+      "state": "稀疏交换之间集中失效",
+      "invariant": "跳步与按刻度回放得到同一决策",
+      "observable": "压缩处理后仍保留边界帧",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a23",
+      "task_type": "功能优化",
+      "capability_family": "协议语义",
+      "subject": "候选地址挑选",
+      "state": "大量已占用或专属地址相邻",
+      "invariant": "可用集合变化后仍保留选择优先关系",
+      "observable": "选址与无地址原因保持相同",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a24",
+      "task_type": "功能优化",
+      "capability_family": "资源容量",
+      "subject": "峰值区间展示",
+      "state": "不同刻度出现相同最高占用",
+      "invariant": "同时记录持续区间和可用容量",
+      "observable": "用户可跳至每段峰值",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "capacity-board"
+      ]
+    },
+    {
+      "id": "a25",
+      "task_type": "功能优化",
+      "capability_family": "导入规范",
+      "subject": "导入错误聚合",
+      "state": "配置和若干交换同时出错",
+      "invariant": "文件全有全无地登记",
+      "observable": "错误带各自位置并避免级联噪声",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/recording/events.py",
+        "leaseway/archive/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/document.py",
+          "leaseway/recording/events.py",
+          "leaseway/archive/store.py"
+        ],
+        "functions": [
+          "load_recording",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "import-recording"
+      ]
+    },
+    {
+      "id": "a26",
+      "task_type": "功能优化",
+      "capability_family": "候选重放",
+      "subject": "双侧差异筛选",
+      "state": "多作用域各自有持久或瞬时改变",
+      "invariant": "过滤不改变两侧计算和结果摘要",
+      "observable": "局部可读且可导出完整差异",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/recording/overlay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/overlay.py",
+          "leaseway/insight/comparison.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "compare",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "candidate-compare"
+      ]
+    },
+    {
+      "id": "a27",
+      "task_type": "功能优化",
+      "capability_family": "跨域移动",
+      "subject": "多次换网汇总",
+      "state": "同一终端往返切换且旧绑定反复重叠",
+      "invariant": "保持每次交接的源事件",
+      "observable": "逐段区间及重叠峰值",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/registry.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/registry.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "replay",
+          "board"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a28",
+      "task_type": "功能优化",
+      "capability_family": "证据与核对",
+      "subject": "覆盖区间汇总",
+      "state": "观察覆盖存在交接点且贴租约边沿",
+      "invariant": "交界处未知和确实未应答仍可区分",
+      "observable": "可沿合并区间回查原观察",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "listening-evidence"
+      ]
+    },
+    {
+      "id": "a29",
+      "task_type": "功能优化",
+      "capability_family": "导出与冻结",
+      "subject": "凭据复核说明",
+      "state": "多个摘要同时不一致",
+      "invariant": "分清源配置、候选及重放层",
+      "observable": "先验字段差异与可复算结果各自可见",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "leaseway/archive/encoding.py",
+        "leaseway/insight/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/handoff.py",
+          "leaseway/archive/encoding.py",
+          "leaseway/insight/comparison.py"
+        ],
+        "functions": [
+          "verify",
+          "digest",
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a30",
+      "task_type": "功能优化",
+      "capability_family": "内容地址存储",
+      "subject": "目录摘要读取",
+      "state": "内容地址对象增多且个别 JSON 损坏",
+      "invariant": "损坏对象不会被识别为有效录制",
+      "observable": "支持有界分页与可检查的跳过警告",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "leaseway/archive/store.py",
+        "leaseway/archive/store.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/store.py",
+          "leaseway/archive/store.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "read",
+          "save",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a31",
+      "task_type": "质量保障",
+      "capability_family": "地址所有权",
+      "subject": "租约所有者验收",
+      "state": "交换数和容量相同但到期刻度换主",
+      "invariant": "逐地址和逐帧均保持来源",
+      "observable": "能区分占用正确与所有者错误的验收证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/insight/addresses.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/addresses.py",
+          "leaseway/engine/registry.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "address_history",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "address-history"
+      ]
+    },
+    {
+      "id": "a32",
+      "task_type": "质量保障",
+      "capability_family": "导入规范",
+      "subject": "录制规范化验收",
+      "state": "等价输入存在不同键序和列表序",
+      "invariant": "定义的等价输入落到同一编号",
+      "observable": "对比规范化对象和目录项目数",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/recording/events.py",
+        "leaseway/archive/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/document.py",
+          "leaseway/recording/events.py",
+          "leaseway/archive/store.py"
+        ],
+        "functions": [
+          "load_recording",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "import-recording"
+      ]
+    },
+    {
+      "id": "a33",
+      "task_type": "质量保障",
+      "capability_family": "事件时间",
+      "subject": "失效排序验收",
+      "state": "同刻度到期与多次申请并存",
+      "invariant": "到期优先且交换顺序稳定",
+      "observable": "精确到每个中间转换的检查",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a34",
+      "task_type": "质量保障",
+      "capability_family": "协议语义",
+      "subject": "过期提议验收",
+      "state": "同地址绑定请求恰遇提议超时",
+      "invariant": "过期提议不能再承诺",
+      "observable": "过界前后答复和状态核对",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a35",
+      "task_type": "质量保障",
+      "capability_family": "协议语义",
+      "subject": "专属地址隔离验收",
+      "state": "专属终端和普通终端争同一地址",
+      "invariant": "普通终端不能得到专属地址",
+      "observable": "两端的响应与地址履历",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a36",
+      "task_type": "质量保障",
+      "capability_family": "证据与核对",
+      "subject": "缺失与未知验收",
+      "state": "观察窗口紧贴同一个中继事件",
+      "invariant": "窗口边界左右的证据类别不同",
+      "observable": "状态汇总和逐事件预期",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "listening-evidence"
+      ]
+    },
+    {
+      "id": "a37",
+      "task_type": "质量保障",
+      "capability_family": "中继附着",
+      "subject": "归属解析验收",
+      "state": "未知线路、停止线路以及活动线路共存",
+      "invariant": "不合格线路不创建占用",
+      "observable": "观察报告和容量联查",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/recording/attachment.py",
+        "leaseway/insight/relays.py",
+        "leaseway/engine/exchange.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/attachment.py",
+          "leaseway/insight/relays.py",
+          "leaseway/engine/exchange.py"
+        ],
+        "functions": [
+          "attachment_report",
+          "apply_exchange"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a38",
+      "task_type": "质量保障",
+      "capability_family": "跨域移动",
+      "subject": "跨域交叠验收",
+      "state": "跨域绑定后旧域仍存有效绑定",
+      "invariant": "移动报告不得隐式释放旧地址",
+      "observable": "两域在到期前后的观察对比",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/registry.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/registry.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "replay",
+          "board"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a39",
+      "task_type": "质量保障",
+      "capability_family": "资源容量",
+      "subject": "容量守恒验收",
+      "state": "专属空闲、提议、隔离频繁互换",
+      "invariant": "计数和每地址状态一致",
+      "observable": "边界帧分项总和核对",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "capacity-board"
+      ]
+    },
+    {
+      "id": "a40",
+      "task_type": "质量保障",
+      "capability_family": "帧一致性",
+      "subject": "帧与最终结果前缀验收",
+      "state": "终点远且查询刻度非事件刻度",
+      "invariant": "当前帧与截断回放同源",
+      "observable": "HTTP 帧与引用事件交叉比较",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/insight/frames.py",
+        "leaseway/engine/replay.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/frames.py",
+          "leaseway/engine/replay.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "frame",
+          "replay",
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "frame-inspection"
+      ]
+    },
+    {
+      "id": "a41",
+      "task_type": "质量保障",
+      "capability_family": "候选重放",
+      "subject": "比较的输入隔离验收",
+      "state": "候选失败后尝试合法修改",
+      "invariant": "原录制只读且可重新比较",
+      "observable": "目录编号与请求结果复跑一致",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/recording/overlay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/overlay.py",
+          "leaseway/insight/comparison.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "compare",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "candidate-compare"
+      ]
+    },
+    {
+      "id": "a42",
+      "task_type": "质量保障",
+      "capability_family": "导出与冻结",
+      "subject": "伪改凭据验收",
+      "state": "更改候选并重算封套编号",
+      "invariant": "业务结果必须重新核实",
+      "observable": "摘要自洽但回放结论不同的反例",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "leaseway/archive/encoding.py",
+        "leaseway/insight/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/handoff.py",
+          "leaseway/archive/encoding.py",
+          "leaseway/insight/comparison.py"
+        ],
+        "functions": [
+          "verify",
+          "digest",
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a43",
+      "task_type": "质量保障",
+      "capability_family": "内容地址存储",
+      "subject": "并行写入持久性验收",
+      "state": "同一录制多次写入同一目录",
+      "invariant": "重启后同编号只代表一份完整内容",
+      "observable": "目录连续读取与重启复查",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "leaseway/archive/store.py",
+        "leaseway/archive/store.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/store.py",
+          "leaseway/archive/store.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "read",
+          "save",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a44",
+      "task_type": "质量保障",
+      "capability_family": "HTTP 交接边界",
+      "subject": "输入边界的浏览器验收",
+      "state": "文件超限或缺失 scope 导致请求失败",
+      "invariant": "报错后保留已成功载入的当前录制",
+      "observable": "重试打开另一录制验证界面状态",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/web/routes.py",
+        "leaseway/web/server.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/web/routes.py",
+          "leaseway/web/server.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "route",
+          "make_server",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "http-browser-entry"
+      ]
+    },
+    {
+      "id": "a45",
+      "task_type": "质量保障",
+      "capability_family": "地址所有权",
+      "subject": "同地址脱离容量池验收",
+      "state": "地址仍属于网络而候选范围缩小",
+      "invariant": "区分可查询和仍可分配",
+      "observable": "候选与基线的地址归属对比",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/insight/addresses.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/addresses.py",
+          "leaseway/engine/registry.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "address_history",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "address-history"
+      ]
+    },
+    {
+      "id": "a46",
+      "task_type": "技术讨论",
+      "capability_family": "事件时间",
+      "subject": "双点采集时间不确定性",
+      "state": "误差窗口跨过到期",
+      "invariant": "只把所有可行排列一致的结果标为确定",
+      "observable": "构造反例并论证取舍",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a47",
+      "task_type": "技术讨论",
+      "capability_family": "中继附着",
+      "subject": "中继标识更新协议",
+      "state": "物理端口迁移且标识复用",
+      "invariant": "可回溯历史附着版本",
+      "observable": "比较历史重放依赖的两类身份契约",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/recording/attachment.py",
+        "leaseway/insight/relays.py",
+        "leaseway/engine/exchange.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/attachment.py",
+          "leaseway/insight/relays.py",
+          "leaseway/engine/exchange.py"
+        ],
+        "functions": [
+          "attachment_report",
+          "apply_exchange"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a48",
+      "task_type": "技术讨论",
+      "capability_family": "导出与冻结",
+      "subject": "交接摘要演进",
+      "state": "新字段加入且旧包必须被复核",
+      "invariant": "解释与业务语义的版本可以绑定",
+      "observable": "比较双版本复核与适配层并举例",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "leaseway/archive/encoding.py",
+        "leaseway/insight/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/handoff.py",
+          "leaseway/archive/encoding.py",
+          "leaseway/insight/comparison.py"
+        ],
+        "functions": [
+          "verify",
+          "digest",
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a49",
+      "task_type": "技术讨论",
+      "capability_family": "跨域移动",
+      "subject": "移动边界的所有权模型",
+      "state": "旧网络与新网络绑定重叠",
+      "invariant": "保留独立租约且可问终端接入位置",
+      "observable": "给值班人员可用的结论边界",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/registry.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/registry.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "replay",
+          "board"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a50",
+      "task_type": "技术讨论",
+      "capability_family": "资源容量",
+      "subject": "保留池的公允性",
+      "state": "专属未用却出现动态耗尽",
+      "invariant": "明确谁能获得哪类地址",
+      "observable": "比较可借用和专属硬隔离",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "capacity-board"
+      ]
+    },
+    {
+      "id": "a51",
+      "task_type": "技术讨论",
+      "capability_family": "帧一致性",
+      "subject": "大录制的索引策略",
+      "state": "帧经常跨越大量空刻度",
+      "invariant": "索引不得改变到期时的状态",
+      "observable": "比较可重复执行与快照回跳的成本",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/insight/frames.py",
+        "leaseway/engine/replay.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/frames.py",
+          "leaseway/engine/replay.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "frame",
+          "replay",
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "frame-inspection"
+      ]
+    },
+    {
+      "id": "a52",
+      "task_type": "技术讨论",
+      "capability_family": "地址所有权",
+      "subject": "履历压缩边界",
+      "state": "老的种子事件离当前太久",
+      "invariant": "续租与换主必须可审计地区分",
+      "observable": "比较周期快照与因果摘录",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/insight/addresses.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/addresses.py",
+          "leaseway/engine/registry.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "address_history",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "address-history"
+      ]
+    },
+    {
+      "id": "a53",
+      "task_type": "技术讨论",
+      "capability_family": "证据与核对",
+      "subject": "观察覆盖的信任分层",
+      "state": "采集点只看到中继一侧",
+      "invariant": "不能把未采到当成租约不存在",
+      "observable": "演示观察结构怎样支持多方证据",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "listening-evidence"
+      ]
+    },
+    {
+      "id": "a54",
+      "task_type": "技术讨论",
+      "capability_family": "候选重放",
+      "subject": "单配置变更的反事实边界",
+      "state": "不同作用域共享时间全序",
+      "invariant": "答案不同还需区分未覆盖和输入变化",
+      "observable": "比较双侧重放和条件切片",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/recording/overlay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/overlay.py",
+          "leaseway/insight/comparison.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "compare",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "candidate-compare"
+      ]
+    },
+    {
+      "id": "a55",
+      "task_type": "技术讨论",
+      "capability_family": "导入规范",
+      "subject": "外部采集规范化契约",
+      "state": "来源字段可能丢键或顺序不稳定",
+      "invariant": "内容编号可解释且导入失败可诊断",
+      "observable": "权衡严格拒收与带标记接收",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/recording/events.py",
+        "leaseway/archive/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/document.py",
+          "leaseway/recording/events.py",
+          "leaseway/archive/store.py"
+        ],
+        "functions": [
+          "load_recording",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "import-recording"
+      ]
+    },
+    {
+      "id": "a56",
+      "task_type": "技术讨论",
+      "capability_family": "协议语义",
+      "subject": "选址优先级业务契约",
+      "state": "原地址和现有保留偏好冲突",
+      "invariant": "重试与续租行为分别能说明",
+      "observable": "比较粘性与静态优先级后果",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a57",
+      "task_type": "技术讨论",
+      "capability_family": "内容地址存储",
+      "subject": "记录保留范围政策",
+      "state": "录制与可携带复核包重复存储",
+      "invariant": "撤下原录制后凭据可否独立复核有定义",
+      "observable": "比较独立复制与共享引用的恢复代价",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "leaseway/archive/store.py",
+        "leaseway/archive/store.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/store.py",
+          "leaseway/archive/store.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "read",
+          "save",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a58",
+      "task_type": "技术讨论",
+      "capability_family": "HTTP 交接边界",
+      "subject": "大录制载入的 HTTP 边界",
+      "state": "接口限制与值班交接频率冲突",
+      "invariant": "失败导入不能泄漏部分目录状态",
+      "observable": "比较流式接收与独立规范化暂存",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/web/routes.py",
+        "leaseway/web/server.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/web/routes.py",
+          "leaseway/web/server.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "route",
+          "make_server",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "http-browser-entry"
+      ]
+    },
+    {
+      "id": "a59",
+      "task_type": "技术讨论",
+      "capability_family": "事件时间",
+      "subject": "模拟视窗关闭语义",
+      "state": "最后一刻仍有未来截止时间",
+      "invariant": "说明结束与真正释放的区别",
+      "observable": "给出延伸窗口与截尾解释的利弊",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a60",
+      "task_type": "技术讨论",
+      "capability_family": "证据与核对",
+      "subject": "实见异常的发布口径",
+      "state": "多条意外答复仍合乎观察覆盖",
+      "invariant": "监听结果不变成登记事实",
+      "observable": "比较合并告警与保留分歧的证据合同",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "listening-evidence"
+      ]
+    },
+    {
+      "id": "a61",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "协议状态兼容",
+      "subject": "历史 DHCP 租约迁移",
+      "state": "交班点前已经存在 IPv4 绑定且同地址可能先后多次声明",
+      "invariant": "遗留绑定、无限租期与隔离不能悄悄进入动态可分配池",
+      "observable": "起始帧与交班后续租可查旧声明来源并复核候选",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/archive/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/document.py",
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/archive/handoff.py"
+        ],
+        "functions": [
+          "load_recording",
+          "replay",
+          "next_tick",
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "import-recording",
+        "replay-lease",
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a62",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "导入规范",
+      "subject": "外部录制时钟单位迁移",
+      "state": "旧整数刻度对应新毫秒标记",
+      "invariant": "旧包身份和旧回放可重现",
+      "observable": "同时读取新旧格式的边界例",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/recording/document.py",
+        "leaseway/recording/events.py",
+        "leaseway/archive/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/document.py",
+          "leaseway/recording/events.py",
+          "leaseway/archive/store.py"
+        ],
+        "functions": [
+          "load_recording",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "import-recording"
+      ]
+    },
+    {
+      "id": "a63",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "中继附着",
+      "subject": "中继入口标识迁移",
+      "state": "旧端口名与新结构化中继标识并存",
+      "invariant": "历史事件的作用域归属不漂移",
+      "observable": "旧录制与新录制分别给出解析来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/recording/attachment.py",
+        "leaseway/insight/relays.py",
+        "leaseway/engine/exchange.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/attachment.py",
+          "leaseway/insight/relays.py",
+          "leaseway/engine/exchange.py"
+        ],
+        "functions": [
+          "attachment_report",
+          "apply_exchange"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a64",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "资源容量",
+      "subject": "地址范围表示迁移",
+      "state": "端点范围升级到保留空洞的 CIDR 集合",
+      "invariant": "可分配地址集合不变",
+      "observable": "旧候选双向对比地址资格",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "leaseway/recording/pool.py",
+        "leaseway/engine/selection.py",
+        "leaseway/insight/capacity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/pool.py",
+          "leaseway/engine/selection.py",
+          "leaseway/insight/capacity.py"
+        ],
+        "functions": [
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "capacity-board"
+      ]
+    },
+    {
+      "id": "a65",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "证据与核对",
+      "subject": "监听窗口表示迁移",
+      "state": "旧版本是作用域窗口且新版本是采集点窗口",
+      "invariant": "边界开放性及未知结果语义保留",
+      "observable": "读取旧观察仍可复现核对摘要",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "leaseway/recording/listening.py",
+        "leaseway/insight/evidence.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/listening.py",
+          "leaseway/insight/evidence.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "listening_report",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "listening-evidence"
+      ]
+    },
+    {
+      "id": "a66",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "导出与冻结",
+      "subject": "交接封套哈希迁移",
+      "state": "历史格式的包已经外发",
+      "invariant": "旧摘要复核和新摘要发布并存",
+      "observable": "格式标注与摘要交叉验证",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "leaseway/archive/encoding.py",
+        "leaseway/insight/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/handoff.py",
+          "leaseway/archive/encoding.py",
+          "leaseway/insight/comparison.py"
+        ],
+        "functions": [
+          "verify",
+          "digest",
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a67",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "候选重放",
+      "subject": "候选补丁格式迁移",
+      "state": "升级为操作序列但历史补丁是字段替换",
+      "invariant": "旧补丁回放和签摘要保持",
+      "observable": "同一个历史包能在新进程复算",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/recording/overlay.py",
+        "leaseway/insight/comparison.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/recording/overlay.py",
+          "leaseway/insight/comparison.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "compare",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "candidate-compare"
+      ]
+    },
+    {
+      "id": "a68",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "HTTP 交接边界",
+      "subject": "HTTP JSON 导入接口迁移",
+      "state": "新增流式入口且老客户端仍发送整包",
+      "invariant": "不完整的流不得建立录制编号",
+      "observable": "并行支持导入格式并验证重复提交",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "leaseway/web/routes.py",
+        "leaseway/web/server.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/web/routes.py",
+          "leaseway/web/server.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "route",
+          "make_server",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "http-browser-entry"
+      ]
+    },
+    {
+      "id": "a69",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "帧一致性",
+      "subject": "时间帧接口迁移",
+      "state": "旧用闭合刻度而新需求是时间边界查询",
+      "invariant": "旧客户端选择同样得到准确帧",
+      "observable": "一组相邻边界的新旧接口对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "leaseway/insight/frames.py",
+        "leaseway/engine/replay.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/frames.py",
+          "leaseway/engine/replay.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "frame",
+          "replay",
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "frame-inspection"
+      ]
+    },
+    {
+      "id": "a70",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "地址所有权",
+      "subject": "地址履历输出版本迁移",
+      "state": "旧消费端读取事件行而新消费端处理区间",
+      "invariant": "以前的到期原因仍可定位",
+      "observable": "区间展开后与历史行序对照",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/insight/addresses.py",
+        "leaseway/engine/registry.py",
+        "leaseway/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/insight/addresses.py",
+          "leaseway/engine/registry.py",
+          "leaseway/engine/replay.py"
+        ],
+        "functions": [
+          "address_history",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "address-history"
+      ]
+    },
+    {
+      "id": "a71",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "跨域移动",
+      "subject": "移动报告身份表示迁移",
+      "state": "从明文标识迁移到租户局部标识",
+      "invariant": "不同来源不错误合并",
+      "observable": "历史与新报告保留移动关系和重叠",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/registry.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/registry.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "replay",
+          "board"
+        ]
+      },
+      "workflow_ids": [
+        "attachment-report"
+      ]
+    },
+    {
+      "id": "a72",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "协议语义",
+      "subject": "地址保留配置迁移",
+      "state": "旧版按地址计而新版按客户标识",
+      "invariant": "既有保留受益者和动态候选相同",
+      "observable": "集合冲突必须阻断且荣誉旧绑定",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "leaseway/engine/exchange.py",
+        "leaseway/engine/selection.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/exchange.py",
+          "leaseway/engine/selection.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "apply_exchange",
+          "put"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a73",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "事件时间",
+      "subject": "状态时钟恢复格式迁移",
+      "state": "增量恢复需要读取旧全量回放",
+      "invariant": "到期前后的地址生命周期一致",
+      "observable": "旧录制和新恢复路径逐事件一致",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "leaseway/engine/replay.py",
+        "leaseway/engine/deadlines.py",
+        "leaseway/engine/registry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/engine/replay.py",
+          "leaseway/engine/deadlines.py",
+          "leaseway/engine/registry.py"
+        ],
+        "functions": [
+          "replay",
+          "next_tick",
+          "expire"
+        ]
+      },
+      "workflow_ids": [
+        "replay-lease"
+      ]
+    },
+    {
+      "id": "a74",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "内容地址存储",
+      "subject": "对象目录分片迁移",
+      "state": "文件数量增多导致目录枚举不稳定",
+      "invariant": "迁移前后同一编号只算一条",
+      "observable": "分片与旧目录混合状态可核对清单",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "leaseway/archive/store.py",
+        "leaseway/archive/store.py",
+        "leaseway/web/workspace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/store.py",
+          "leaseway/archive/store.py",
+          "leaseway/web/workspace.py"
+        ],
+        "functions": [
+          "read",
+          "save",
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    },
+    {
+      "id": "a75",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "导出与冻结",
+      "subject": "交接包压缩容器迁移",
+      "state": "历史纯 JSON 与新压缩文件共用下载入口",
+      "invariant": "解封之后保持规范化内容及结果",
+      "observable": "同一旧包在两种运输格式中复核一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "leaseway/archive/handoff.py",
+        "leaseway/archive/encoding.py",
+        "leaseway/insight/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "leaseway/archive/handoff.py",
+          "leaseway/archive/encoding.py",
+          "leaseway/insight/comparison.py"
+        ],
+        "functions": [
+          "verify",
+          "digest",
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "handoff-seal"
+      ]
+    }
+  ]
+}

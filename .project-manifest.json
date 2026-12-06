@@ -1,0 +1,247 @@
+{
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "recording-schema",
+      "name": "录制与结构校验",
+      "responsibility": "规范化作用域、附着、事件、监听窗口和观察输入"
+    },
+    {
+      "id": "pool-model",
+      "name": "地址池模型",
+      "responsibility": "拥有前缀、端点、保留、时长及可用地址规则"
+    },
+    {
+      "id": "event-clock",
+      "name": "事件时钟",
+      "responsibility": "按过期优先和同刻顺序推进离散录制"
+    },
+    {
+      "id": "lease-register",
+      "name": "租约账簿",
+      "responsibility": "拥有提议、绑定、隔离和释放的地址状态"
+    },
+    {
+      "id": "exchange-policy",
+      "name": "交换决策",
+      "responsibility": "把中继附着、终端请求和账簿状态转换为答复"
+    },
+    {
+      "id": "read-models",
+      "name": "复盘读模型",
+      "responsibility": "计算容量、移动、地址履历和答复证据"
+    },
+    {
+      "id": "scenario-diff",
+      "name": "候选对照",
+      "responsibility": "应用池候选并在同一录制下双重重放"
+    },
+    {
+      "id": "content-handoff",
+      "name": "内容与交接",
+      "responsibility": "以规范 JSON 和 SHA-256 保存并复核交接件"
+    },
+    {
+      "id": "http-boundary",
+      "name": "HTTP 边界",
+      "responsibility": "提供 API、输入限制和错误响应"
+    },
+    {
+      "id": "browser-workbench",
+      "name": "浏览器工作台",
+      "responsibility": "呈现地址池、附着、监听核对和候选结果"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "import-recording",
+      "name": "导入园区录制",
+      "entry": "POST /api/recordings 或浏览器导入",
+      "success": "生成内容摘要并显示录制与作用域",
+      "failure": "拒绝重叠前缀、越界范围、重复事件和错误观察",
+      "verification": "示例录制成功导入",
+      "module_ids": [
+        "http-boundary",
+        "recording-schema",
+        "pool-model",
+        "content-handoff"
+      ],
+      "steps": [
+        "校验并规范化作用域和交换",
+        "保存并返回录制摘要"
+      ]
+    },
+    {
+      "id": "replay-lease",
+      "name": "重放有序租约交换",
+      "entry": "打开地址池工作面",
+      "success": "按刻度展示 OFFER、ACK、NAK、释放、隔离和到期",
+      "failure": "未知或停用附着产生明确原因",
+      "verification": "示例含 26 个事件决策",
+      "module_ids": [
+        "browser-workbench",
+        "event-clock",
+        "lease-register",
+        "exchange-policy"
+      ],
+      "steps": [
+        "按刻度推进到期",
+        "处理报文及账簿状态"
+      ]
+    },
+    {
+      "id": "attachment-report",
+      "name": "检查中继附着",
+      "entry": "中继附着工作面",
+      "success": "按线路显示作用域和处理原因",
+      "failure": "未知线路与停用线路可区分",
+      "verification": "示例显示停用线路",
+      "module_ids": [
+        "browser-workbench",
+        "exchange-policy",
+        "read-models"
+      ],
+      "steps": [
+        "解析附着键",
+        "按处理原因归集"
+      ]
+    },
+    {
+      "id": "capacity-board",
+      "name": "查看作用域容量",
+      "entry": "地址池工作面",
+      "success": "显示动态可用、绑定、提议、隔离、保留空闲和峰值",
+      "failure": "耗尽时可看到零动态可用",
+      "verification": "示例作用域有绑定峰值",
+      "module_ids": [
+        "browser-workbench",
+        "lease-register",
+        "read-models"
+      ],
+      "steps": [
+        "读取在用状态与保留",
+        "计算各作用域容量类别"
+      ]
+    },
+    {
+      "id": "frame-inspection",
+      "name": "检查单刻度帧",
+      "entry": "拖动帧刻度",
+      "success": "显示指定刻度容量、活跃地址和交换",
+      "failure": "非法刻度被拒绝",
+      "verification": "GET frame",
+      "module_ids": [
+        "http-boundary",
+        "event-clock",
+        "read-models"
+      ],
+      "steps": [
+        "截断录制时钟至指定帧",
+        "读取活跃地址及同刻交换"
+      ]
+    },
+    {
+      "id": "address-history",
+      "name": "查看地址履历",
+      "entry": "地址履历查询",
+      "success": "显示池归属、保留人、状态变化和源事件",
+      "failure": "池外地址给出边界结果",
+      "verification": "查询示例地址",
+      "module_ids": [
+        "browser-workbench",
+        "lease-register",
+        "read-models"
+      ],
+      "steps": [
+        "重放目标作用域账簿",
+        "输出地址状态变化"
+      ]
+    },
+    {
+      "id": "listening-evidence",
+      "name": "对齐监听证据",
+      "entry": "监听核对工作面",
+      "success": "覆盖内区分一致、缺失、额外和差异，覆盖外显示未知",
+      "failure": "不把观测改写为账簿状态",
+      "verification": "示例存在 unknown 和 different",
+      "module_ids": [
+        "browser-workbench",
+        "event-clock",
+        "read-models",
+        "recording-schema"
+      ],
+      "steps": [
+        "匹配现场观察和监听覆盖",
+        "分类答复证据"
+      ]
+    },
+    {
+      "id": "candidate-compare",
+      "name": "对照候选池策略",
+      "entry": "候选改动工作面",
+      "success": "原池和候选池双侧结果及容量峰值差异",
+      "failure": "候选越界或空改动被拒绝",
+      "verification": "缩小池产生差异",
+      "module_ids": [
+        "browser-workbench",
+        "scenario-diff",
+        "exchange-policy",
+        "lease-register"
+      ],
+      "steps": [
+        "校验候选池",
+        "双重重放并输出差异"
+      ]
+    },
+    {
+      "id": "handoff-seal",
+      "name": "封存交接凭据",
+      "entry": "下载交接凭据",
+      "success": "保存录制、候选和结果摘要",
+      "failure": "写入异常和摘要不符不能静默成功",
+      "verification": "本地保存并返回内容编号",
+      "module_ids": [
+        "browser-workbench",
+        "scenario-diff",
+        "content-handoff",
+        "http-boundary"
+      ],
+      "steps": [
+        "计算稳定结果摘要",
+        "保存交接凭据"
+      ]
+    },
+    {
+      "id": "http-browser-entry",
+      "name": "异机复核交接材料",
+      "entry": "POST /api/handoffs/verify",
+      "success": "重新规范化、双重重放并返回 verified",
+      "failure": "篡改字段或摘要不符被拒绝",
+      "verification": "示例凭据独立复核",
+      "module_ids": [
+        "http-boundary",
+        "content-handoff",
+        "recording-schema",
+        "scenario-diff"
+      ],
+      "steps": [
+        "规范化交接内录制",
+        "重新执行对照并核验摘要"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "规范 JSON 与内容寻址",
+      "半开时间窗",
+      "过期优先的全序回放",
+      "地址所有权状态机",
+      "作用域和附着归属",
+      "保留与共享池容量分账",
+      "双侧候选重放",
+      "观测证据边界",
+      "原子内容写入",
+      "交接独立重算"
+    ]
+  }
+}

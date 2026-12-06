@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>租径 · DHCPv4 租约复盘</title>
+  <link rel="stylesheet" href="/screen.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span class="mark" aria-hidden="true">⊞</span><strong>租径</strong><span class="wordmark">LEASEWAY</span></div>
+    <div class="header-context">网络作业 <span>/</span> DHCPv4 租约复盘</div>
+    <button type="button" id="demo">打开园区示例</button>
+  </header>
+  <div class="shell">
+    <aside class="rail" aria-label="录制和作用域">
+      <label for="recording">录制</label>
+      <select id="recording" disabled></select>
+      <label class="file" for="import">导入录制 <span aria-hidden="true">＋</span></label>
+      <input class="visually-hidden" id="import" type="file" accept="application/json,.json">
+      <div class="rail-divider"></div>
+      <h2>作用域</h2>
+      <div id="scopes" class="scope-list"></div>
+      <p id="fingerprint" class="fingerprint"></p>
+    </aside>
+    <main>
+      <p id="status" role="status" hidden></p>
+      <section id="empty" class="empty">
+        <h1>打开录制</h1>
+        <p>选择地址池、交换事件和监听窗口组成的 JSON 录制，或打开示例。</p>
+      </section>
+      <div id="work" hidden>
+        <div class="heading"><div><p class="caption">当前录制</p><h1 id="caption"></h1></div><span id="horizon" class="range"></span></div>
+        <nav aria-label="复盘工作面" id="tabs">
+          <button type="button" data-panel="replay" aria-current="page">地址池</button>
+          <button type="button" data-panel="attachment">中继附着</button>
+          <button type="button" data-panel="evidence">监听证据</button>
+          <button type="button" data-panel="compare">候选改动</button>
+        </nav>
+        <section id="replay" class="panel">
+          <div id="metrics" class="metrics"></div>
+          <div class="card timeline-card">
+            <div class="card-top"><h2>容量随刻度变化</h2><div id="legend" aria-label="图例"></div></div>
+            <div id="timeline" class="timeline"></div>
+            <div class="seek"><label for="tick">帧刻度 <output id="tick-label" for="tick"></output></label><input id="tick" type="range" min="0" value="0"></div>
+          </div>
+          <div class="split">
+            <div class="card"><div class="card-top"><h2>活跃地址</h2></div><div id="active" class="scroller"></div></div>
+            <div class="card"><div class="card-top"><h2>该刻度交换</h2></div><div id="exchanges" class="scroller"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-top"><h2>地址履历</h2><form id="lookup"><label class="visually-hidden" for="ip">IPv4 地址</label><input id="ip" placeholder="IPv4 地址" required><button>查履历</button></form></div>
+            <div id="history" class="scroller"></div>
+          </div>
+        </section>
+        <section id="attachment" class="panel" hidden>
+          <div class="card"><div class="card-top"><h2>附着与处理原因</h2></div><div id="relays" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>跨作用域绑定</h2></div><div id="moves" class="scroller"></div></div>
+        </section>
+        <section id="evidence" class="panel" hidden>
+          <div class="card"><div class="card-top"><h2>预期与实见答复</h2><span id="evidence-summary" class="caption"></span></div><div id="expected" class="scroller"></div></div>
+        </section>
+        <section id="compare" class="panel" hidden>
+          <div class="split">
+            <div class="card">
+              <div class="card-top"><h2>候选池设置</h2></div>
+              <form id="proposal" class="card-body">
+                <label for="patch">地址范围、保留规则和时长</label>
+                <textarea id="patch" rows="9" spellcheck="false" required></textarea>
+                <div class="actions"><button class="primary">比较候选</button><button type="button" id="seal" disabled>下载交接凭据</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-top"><h2>独立复核</h2></div>
+              <div class="card-body">
+                <label class="file verify-file" for="verify">打开交接凭据 <span aria-hidden="true">↗</span></label>
+                <input id="verify" type="file" class="visually-hidden" accept="application/json,.json">
+                <div id="verified" class="proof"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card"><div class="card-top"><h2>候选影响</h2><span id="comparison-summary" class="caption"></span></div><div id="differences" class="scroller"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
