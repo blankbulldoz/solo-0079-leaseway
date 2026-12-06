@@ -1,0 +1,210 @@
+{
+  "format": 1,
+  "caption": "批次监听 · 南栈与北栈",
+  "horizon": 12,
+  "scopes": [
+    {
+      "id": "dock",
+      "cidr": "192.0.2.0/27",
+      "gateway": "192.0.2.1",
+      "ranges": [
+        [
+          "192.0.2.10",
+          "192.0.2.13"
+        ]
+      ],
+      "reserved": [],
+      "lease_ticks": 7,
+      "offer_ticks": 2,
+      "hold_ticks": 3
+    },
+    {
+      "id": "pier",
+      "cidr": "198.18.0.0/27",
+      "gateway": "198.18.0.1",
+      "ranges": [
+        [
+          "198.18.0.10",
+          "198.18.0.13"
+        ]
+      ],
+      "reserved": [],
+      "lease_ticks": 7,
+      "offer_ticks": 2,
+      "hold_ticks": 3
+    }
+  ],
+  "attachments": [
+    {
+      "relay": "198.51.100.9",
+      "circuit": "南栈",
+      "scope": "dock",
+      "enabled": true
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "东栈",
+      "scope": "dock",
+      "enabled": true
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "西栈",
+      "scope": "dock",
+      "enabled": true
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "北栈",
+      "scope": "pier",
+      "enabled": true
+    }
+  ],
+  "events": [
+    {
+      "id": "s1",
+      "tick": 0,
+      "seq": 0,
+      "kind": "discover",
+      "client": "甲",
+      "relay": "198.51.100.9",
+      "circuit": "南栈"
+    },
+    {
+      "id": "s2",
+      "tick": 1,
+      "seq": 0,
+      "kind": "select",
+      "client": "甲",
+      "relay": "198.51.100.9",
+      "circuit": "南栈",
+      "ip": "192.0.2.10"
+    },
+    {
+      "id": "o1",
+      "tick": 2,
+      "seq": 0,
+      "kind": "discover",
+      "client": "戊",
+      "relay": "198.51.100.9",
+      "circuit": "东栈"
+    },
+    {
+      "id": "s3",
+      "tick": 7,
+      "seq": 0,
+      "kind": "discover",
+      "client": "乙",
+      "relay": "198.51.100.9",
+      "circuit": "南栈"
+    },
+    {
+      "id": "n1",
+      "tick": 1,
+      "seq": 1,
+      "kind": "discover",
+      "client": "丙",
+      "relay": "198.51.100.9",
+      "circuit": "北栈"
+    },
+    {
+      "id": "n2",
+      "tick": 8,
+      "seq": 0,
+      "kind": "discover",
+      "client": "丁",
+      "relay": "198.51.100.9",
+      "circuit": "北栈"
+    },
+    {
+      "id": "n3",
+      "tick": 9,
+      "seq": 0,
+      "kind": "select",
+      "client": "丁",
+      "relay": "198.51.100.9",
+      "circuit": "北栈",
+      "ip": "198.18.0.10"
+    },
+    {
+      "id": "w1",
+      "tick": 10,
+      "seq": 0,
+      "kind": "discover",
+      "client": "庚",
+      "relay": "198.51.100.9",
+      "circuit": "西栈"
+    }
+  ],
+  "windows": [
+    {
+      "relay": "198.51.100.9",
+      "circuit": "南栈",
+      "start": 0,
+      "end": 12
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "东栈",
+      "start": 0,
+      "end": 12
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "北栈",
+      "start": 0,
+      "end": 12
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "西栈",
+      "start": 0,
+      "end": 8
+    }
+  ],
+  "observations": [
+    {
+      "event": "o1",
+      "reply": "offer",
+      "ip": "192.0.2.10"
+    }
+  ],
+  "captures": [
+    {
+      "relay": "198.51.100.9",
+      "circuit": "南栈",
+      "start": 0,
+      "end": 9,
+      "reply": "offer"
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "南栈",
+      "start": 5,
+      "end": 9,
+      "reply": "offer"
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "北栈",
+      "start": 0,
+      "end": 9,
+      "reply": "offer"
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "东栈",
+      "start": 0,
+      "end": 9,
+      "reply": "offer"
+    },
+    {
+      "relay": "198.51.100.9",
+      "circuit": "漏录线路",
+      "start": 0,
+      "end": 9,
+      "reply": "offer",
+      "ip": "192.0.2.10"
+    }
+  ]
+}

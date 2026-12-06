@@ -71,10 +71,20 @@ export function renderRelays(relays, moves) {
 export function renderEvidence(report) {
   byId('evidence-summary').textContent = Object.entries(report.summary)
     .map(([key, value]) => `${word(key)} ${value}`).join(' · ');
-  table(byId('expected'), ['事件', '刻度', '线路', '监听覆盖', '预期', '实见', '判断'], report.rows.map(row => [
+  table(byId('expected'), ['事件', '刻度', '线路', '监听覆盖', '预期', '实见', '兼容批次', '判断'], report.rows.map(row => [
     row.event, row.tick, row.circuit, row.covered ? '已覆盖' : '无覆盖', describeReply(row.expected, row.ip),
-    describeReply(row.observed?.reply, row.observed?.ip), word(row.status),
+    row.observed ? describeReply(row.observed.reply, row.observed.ip) : (row.via === 'batch' ? '批次' : '—'),
+    row.candidates.join(' ') || '—', word(row.status),
   ]));
+  const captures = report.captures ?? [];
+  table(byId('captures'), ['批次', '线路', '区间', '答复', '终端', '兼容交换', '判断'], captures.map(row => [
+    row.batch, row.circuit, `[${row.start}, ${row.end}]`, describeReply(row.reply, row.ip),
+    row.client ?? '—', row.compatible.join(' ') || '—', word(row.status),
+  ]), '没有批次答复。');
+  table(byId('lines'), ['线路', '批次', '预期交换', '确认', '可能', '无法配对', '证据缺口'], (report.lines ?? []).map(row => [
+    row.circuit, row.captures, row.exchanges, row.confirmed, row.possible,
+    row.unpaired_replies, row.shortfall,
+  ]), '没有批次监听线路。');
 }
 
 export function renderComparison(report) {

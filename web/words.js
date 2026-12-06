@@ -8,6 +8,8 @@ export const labels = {
   missing: '预期答复未见', unknown: '覆盖外未知', confirmed: '确认一致', no_reply: '无预期答复',
   different: '答复有差异', unexpected: '额外答复', reply: '答复变化', lease: '租约变化', reason: '原因变化',
   ack: 'ACK', nak: 'NAK', offer: 'OFFER',
+  possible: '只能算可能', unpaired: '无法配对', certain: '每次配对都用', tentative: '配对可换',
+  batch: '批次答复', observation: '事件观察', shortfall: '证据缺口', paired_batch: '已入配对',
 };
 export const word = key => labels[key] ?? key ?? '—';
 export const colors = {

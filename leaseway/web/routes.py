@@ -12,6 +12,7 @@ STATIC = {
     '/words.js': ('web/words.js', 'text/javascript; charset=utf-8'),
     '/timeline.js': ('web/timeline.js', 'text/javascript; charset=utf-8'),
     '/examples/yard.json': ('examples/yard.json', 'application/json; charset=utf-8'),
+    '/examples/batches.json': ('examples/batches.json', 'application/json; charset=utf-8'),
 }
 
 

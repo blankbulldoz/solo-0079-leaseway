@@ -5,7 +5,7 @@ from leaseway.errors import Invalid
 from leaseway.recording.attachment import load_attachment
 from leaseway.recording.events import load_event
 from leaseway.recording.fields import integer, object_of, rows, text, unique
-from leaseway.recording.listening import load_observation, load_window
+from leaseway.recording.listening import load_capture, load_observation, load_window
 from leaseway.recording.pool import load_scope
 
 
@@ -18,6 +18,7 @@ class Recording:
     events: tuple
     windows: tuple
     observations: dict
+    captures: tuple
 
     def as_dict(self):
         return {
@@ -27,12 +28,13 @@ class Recording:
             'events': [item.as_dict() for item in self.events],
             'windows': [item.as_dict() for item in self.windows],
             'observations': [item.as_dict() for _, item in sorted(self.observations.items())],
+            'captures': [item.as_dict() for item in self.captures],
         }
 
 
 def load_recording(raw):
     object_of(raw, '录制', ('format', 'caption', 'horizon', 'scopes', 'attachments',
-                           'events', 'windows', 'observations'))
+                           'events', 'windows', 'observations'), ('captures',))
     integer(raw['format'], '录制格式', 1, 1)
     horizon = integer(raw['horizon'], '录制跨度', 1)
     caption = text(raw['caption'], '录制名称')
@@ -55,4 +57,8 @@ def load_recording(raw):
     observations = unique((load_observation(item, event_map)
                            for item in rows(raw['observations'], '答复观察', 8000)),
                           lambda item: item.event, '观察事件')
-    return Recording(caption, horizon, scopes, attachments, events, windows, observations)
+    captures = tuple(sorted((load_capture(item, horizon)
+                             for item in rows(raw.get('captures', []), '批次答复', 2000)),
+                            key=lambda item: item.sort_key))
+    return Recording(caption, horizon, scopes, attachments, events, windows,
+                     observations, captures)

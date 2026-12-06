@@ -36,7 +36,7 @@ async function loadBoard(id) {
   state.board = board;
   state.tick = 0;
   byId('seal').disabled = true;
-  for (const key of ['history', 'relays', 'moves', 'expected', 'evidence-summary', 'differences', 'comparison-summary']) {
+  for (const key of ['history', 'relays', 'moves', 'expected', 'captures', 'lines', 'evidence-summary', 'differences', 'comparison-summary']) {
     byId(key).replaceChildren();
   }
   state.scope = state.board.scopes[0].id;
@@ -112,6 +112,9 @@ function download(name, data) {
 }
 byId('demo').addEventListener('click', async () => {
   try { await importRecording(await (await fetch('/examples/yard.json')).json()); } catch (error) { fail(error); }
+});
+byId('demo-batches').addEventListener('click', async () => {
+  try { await importRecording(await (await fetch('/examples/batches.json')).json()); } catch (error) { fail(error); }
 });
 byId('import').addEventListener('change', async event => {
   const [file] = event.target.files;
