@@ -7,6 +7,7 @@ from leaseway.recording.events import load_event
 from leaseway.recording.fields import integer, object_of, rows, text, unique
 from leaseway.recording.listening import load_observation, load_window
 from leaseway.recording.pool import load_scope
+from leaseway.recording.seed import load_migration_meta, load_seed
 
 
 @dataclass(frozen=True)
@@ -18,9 +19,11 @@ class Recording:
     events: tuple
     windows: tuple
     observations: dict
+    seed: tuple = ()
+    migration: dict | None = None
 
     def as_dict(self):
-        return {
+        result = {
             'format': 1, 'caption': self.caption, 'horizon': self.horizon,
             'scopes': [scope.as_dict() for _, scope in sorted(self.scopes.items())],
             'attachments': [item.as_dict() for _, item in sorted(self.attachments.items())],
@@ -28,11 +31,19 @@ class Recording:
             'windows': [item.as_dict() for item in self.windows],
             'observations': [item.as_dict() for _, item in sorted(self.observations.items())],
         }
+        # 旧格式录制没有 seed/migration：输出必须与历史规范 JSON 逐键一致，
+        # 已发出的交接凭据才能按原编号复算。
+        if self.seed:
+            result['seed'] = [item.as_dict() for item in self.seed]
+        if self.migration is not None:
+            result['migration'] = self.migration
+        return result
 
 
 def load_recording(raw):
     object_of(raw, '录制', ('format', 'caption', 'horizon', 'scopes', 'attachments',
-                           'events', 'windows', 'observations'))
+                           'events', 'windows', 'observations'),
+              ('seed', 'migration'))
     integer(raw['format'], '录制格式', 1, 1)
     horizon = integer(raw['horizon'], '录制跨度', 1)
     caption = text(raw['caption'], '录制名称')
@@ -55,4 +66,7 @@ def load_recording(raw):
     observations = unique((load_observation(item, event_map)
                            for item in rows(raw['observations'], '答复观察', 8000)),
                           lambda item: item.event, '观察事件')
-    return Recording(caption, horizon, scopes, attachments, events, windows, observations)
+    seed = load_seed(raw.get('seed'), scopes) if 'seed' in raw else ()
+    migration = load_migration_meta(raw.get('migration')) if 'migration' in raw else None
+    return Recording(caption, horizon, scopes, attachments, events, windows,
+                     observations, seed, migration)

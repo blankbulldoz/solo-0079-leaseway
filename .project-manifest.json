@@ -50,6 +50,11 @@
       "id": "browser-workbench",
       "name": "浏览器工作台",
       "responsibility": "呈现地址池、附着、监听核对和候选结果"
+    },
+    {
+      "id": "lease-migration",
+      "name": "旧租约迁移入口",
+      "responsibility": "解析 ISC dhcpd.leases、归一 UID/MAC 映射、按最后完整声明分类并生成带 seed 与来源的可复核录制"
     }
   ],
   "workflows": [
@@ -228,6 +233,29 @@
         "规范化交接内录制",
         "重新执行对照并核验摘要"
       ]
+    },
+    {
+      "id": "migrate-isc-leases",
+      "name": "旧 dhcpd.leases 迁移交班起点",
+      "entry": "python3 -m leaseway.migrate migrate --leases ... --handover UTC --mapping ... --after ... [--scopes ...]；或 POST /api/migrations",
+      "success": "生成带 seed 与声明来源的标准录制，A/B 租约样例在同一交班点产生不同续租与复用答复，并可导入比较与交接复核",
+      "failure": "文件尾半条声明或结构错误报告并以退出码 2 拒绝确认；缺映射/冲突地址保守隔离而非可分配",
+      "verification": "python3 -m unittest discover -s tests（26 用例）；examples/migration/README.md 的 A/B 对照",
+      "module_ids": [
+        "lease-migration",
+        "recording-schema",
+        "pool-model",
+        "lease-register",
+        "content-handoff",
+        "http-boundary",
+        "browser-workbench"
+      ],
+      "steps": [
+        "解析完整租约副本并按 IP 取最后完整声明，报告尾半声明",
+        "用 UID/MAC 映射归类释放、有效绑定、ends never、abandoned 与冲突",
+        "生成带来源 seed 的录制并回放交班后事件",
+        "导入既有比较与交接凭据流程，验证旧编号兼容"
+      ]
     }
   ],
   "complexity": {
@@ -241,7 +269,8 @@
       "双侧候选重放",
       "观测证据边界",
       "原子内容写入",
-      "交接独立重算"
+      "交接独立重算",
+      "dhcpd.leases 最后完整声明迁移与来源溯源"
     ]
   }
 }

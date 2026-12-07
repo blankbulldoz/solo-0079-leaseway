@@ -26,7 +26,7 @@ class LeaseRegistry:
             if before.state != 'held':
                 self.owners[scope].pop(before.client)
         if claim is None:
-            del self.claims[scope][ip]
+            self.claims[scope].pop(ip, None)
         else:
             self.claims[scope][ip] = claim
             self.counts[scope][claim.state] += 1

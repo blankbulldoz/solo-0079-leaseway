@@ -38,6 +38,7 @@
           <button type="button" data-panel="attachment">中继附着</button>
           <button type="button" data-panel="evidence">监听证据</button>
           <button type="button" data-panel="compare">候选改动</button>
+          <button type="button" data-panel="migration">租约迁移</button>
         </nav>
         <section id="replay" class="panel">
           <div id="metrics" class="metrics"></div>
@@ -82,6 +83,43 @@
             </div>
           </div>
           <div class="card"><div class="card-top"><h2>候选影响</h2><span id="comparison-summary" class="caption"></span></div><div id="differences" class="scroller"></div></div>
+        </section>
+        <section id="migration" class="panel" hidden>
+          <div class="split">
+            <div class="card">
+              <div class="card-top"><h2>旧 dhcpd.leases → 交班起点</h2><button type="button" id="m-sample">载入 A 样例</button></div>
+              <form id="m-form" class="card-body">
+                <label for="m-handover">交班点（必须带 UTC 偏移）</label>
+                <input id="m-handover" value="2026-12-06T08:00:00Z" required>
+                <label for="m-tick-seconds">每刻度对应秒数（UTC 剩余时间换刻度）</label>
+                <input id="m-tick-seconds" type="number" min="1" max="86400" step="1" value="60">
+                <label class="file" for="m-leases-file">选择 dhcpd.leases 完整副本 <span aria-hidden="true">＋</span></label>
+                <input class="visually-hidden" id="m-leases-file" type="file" accept=".leases,.txt,text/plain">
+                <label for="m-leases">租约文件全文（选择文件自动填入，也可直接粘贴）</label>
+                <textarea id="m-leases" rows="7" spellcheck="false" placeholder="lease 192.0.2.10 {&#10;  binding state active;&#10;  ends never;&#10;  hardware ethernet 00:1a:2b:3c:4d:01;&#10;}"></textarea>
+                <label class="file" for="m-mapping-file">选择终端映射 JSON <span aria-hidden="true">＋</span></label>
+                <input class="visually-hidden" id="m-mapping-file" type="file" accept="application/json,.json">
+                <label for="m-mapping">UID 或硬件地址 → 录制终端号映射</label>
+                <textarea id="m-mapping" rows="6" spellcheck="false" placeholder='{"terminals":[{"client":"屏-41","mac":"00:1a:2b:3c:4d:01","uid":"01001a2b3c4d01"}]}'></textarea>
+                <label class="file" for="m-after-file">选择交班后录制 JSON（必选） <span aria-hidden="true">＋</span></label>
+                <input class="visually-hidden" id="m-after-file" type="file" accept="application/json,.json">
+                <span id="m-after-name" class="caption">尚未选择交班后录制</span>
+                <label class="file" for="m-scopes-file">选择已有作用域 JSON（可选，缺省用录制内 scopes） <span aria-hidden="true">＋</span></label>
+                <input class="visually-hidden" id="m-scopes-file" type="file" accept="application/json,.json">
+                <span id="m-scopes-name" class="caption">未单独提供作用域文件</span>
+                <label class="m-check"><input id="m-strict" type="checkbox"> 缺映射或身份冲突时拒绝迁移（默认保守隔离并报告）</label>
+                <div class="actions"><button class="primary" type="submit">执行迁移并导入工作台</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-top"><h2>迁移报告与来源</h2><span id="m-status" class="caption"></span></div>
+              <div class="card-body">
+                <p id="m-summary" class="proof">填写左侧输入后执行迁移；文件尾半条声明会被报告并拒绝确认。</p>
+                <div id="m-findings" class="scroller"></div>
+                <div id="m-entries" class="scroller"></div>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </main>

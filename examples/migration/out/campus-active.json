@@ -1,0 +1,537 @@
+{
+  "attachments": [
+    {
+      "circuit": "主楼",
+      "enabled": true,
+      "relay": "198.51.100.7",
+      "scope": "campus"
+    }
+  ],
+  "caption": "苇港园区 · 交班后回放（r010 迁移验证）",
+  "events": [
+    {
+      "circuit": "主楼",
+      "client": "屏-41",
+      "id": "a01",
+      "ip": "192.0.2.10",
+      "kind": "renew",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 1
+    },
+    {
+      "circuit": "主楼",
+      "client": "屏-41",
+      "id": "a02",
+      "kind": "discover",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 2
+    },
+    {
+      "circuit": "主楼",
+      "client": "屏-41",
+      "id": "a03",
+      "ip": "192.0.2.10",
+      "kind": "select",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 3
+    },
+    {
+      "circuit": "主楼",
+      "client": "秤-07",
+      "id": "a04",
+      "kind": "discover",
+      "relay": "198.51.100.7",
+      "seq": 1,
+      "tick": 3
+    },
+    {
+      "circuit": "主楼",
+      "client": "秤-07",
+      "id": "a05",
+      "ip": "192.0.2.12",
+      "kind": "select",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 4
+    },
+    {
+      "circuit": "主楼",
+      "client": "盒-29",
+      "id": "a06",
+      "kind": "discover",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 5
+    },
+    {
+      "circuit": "主楼",
+      "client": "屏-26",
+      "id": "a07",
+      "kind": "discover",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 6
+    },
+    {
+      "circuit": "主楼",
+      "client": "屏-26",
+      "id": "a08",
+      "ip": "192.0.2.15",
+      "kind": "select",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 7
+    },
+    {
+      "circuit": "主楼",
+      "client": "盒-05",
+      "id": "a09",
+      "ip": "192.0.2.11",
+      "kind": "renew",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 8
+    },
+    {
+      "circuit": "主楼",
+      "client": "车-18",
+      "id": "a10",
+      "ip": "192.0.2.14",
+      "kind": "release",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 9
+    },
+    {
+      "circuit": "主楼",
+      "client": "车-18",
+      "id": "a11",
+      "kind": "discover",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 10
+    },
+    {
+      "circuit": "主楼",
+      "client": "车-18",
+      "id": "a12",
+      "ip": "192.0.2.14",
+      "kind": "select",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 11
+    },
+    {
+      "circuit": "主楼",
+      "client": "屏-30",
+      "id": "a13",
+      "kind": "discover",
+      "relay": "198.51.100.7",
+      "seq": 0,
+      "tick": 12
+    }
+  ],
+  "format": 1,
+  "horizon": 14,
+  "migration": {
+    "handover_utc": "2026-12-06T08:00:00Z",
+    "kind": "isc-dhcpd-leases-v1",
+    "leases_file": "campus-active.leases",
+    "leases_sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+    "mapping_file": "mapping.json",
+    "mapping_sha256": "910a94b52d4a0825462a24ca609b6eb3aa03fb7171454783e21306fc9ebba8f7",
+    "report": {
+      "counts": {
+        "abandoned": 1,
+        "active_valid": 2,
+        "ends_never": 1,
+        "released": 1,
+        "unmapped_binding": 1
+      },
+      "entries": [
+        {
+          "binding_state": "active",
+          "cause": "migration_active_valid",
+          "classification": "active_valid",
+          "client": "屏-41",
+          "declaration": 6,
+          "declaration_chain": [
+            "campus-active.leases#1",
+            "campus-active.leases#6"
+          ],
+          "ends_never": false,
+          "ends_utc": "2026-12-06T09:30:00Z",
+          "findings": [],
+          "hardware": "00:1a:2b:3c:4d:01",
+          "ip": "192.0.2.10",
+          "line": 67,
+          "ref": "campus-active.leases#6",
+          "remaining_seconds": 5400,
+          "scope": "campus",
+          "seed_state": "bound",
+          "uid_hex": "01001a2b3c4d01",
+          "until_tick": 90
+        },
+        {
+          "binding_state": "active",
+          "cause": "migration_ends_never",
+          "classification": "ends_never",
+          "client": "盒-05",
+          "declaration": 2,
+          "declaration_chain": [
+            "campus-active.leases#2"
+          ],
+          "ends_never": true,
+          "ends_utc": null,
+          "findings": [],
+          "hardware": "00:1a:2b:3c:4d:02",
+          "ip": "192.0.2.11",
+          "line": 19,
+          "ref": "campus-active.leases#2",
+          "remaining_seconds": null,
+          "scope": "campus",
+          "seed_state": "bound",
+          "uid_hex": "01001a2b3c4d02",
+          "until_tick": null
+        },
+        {
+          "binding_state": "free",
+          "cause": "migration_released",
+          "classification": "released",
+          "client": "秤-07",
+          "declaration": 3,
+          "declaration_chain": [
+            "campus-active.leases#3"
+          ],
+          "ends_never": false,
+          "ends_utc": "2026-12-06T07:52:00Z",
+          "findings": [],
+          "hardware": "00:1a:2b:3c:4d:03",
+          "ip": "192.0.2.12",
+          "line": 31,
+          "ref": "campus-active.leases#3",
+          "remaining_seconds": null,
+          "scope": "campus",
+          "seed_state": "absent",
+          "uid_hex": "01001a2b3c4d03",
+          "until_tick": null
+        },
+        {
+          "binding_state": "abandoned",
+          "cause": "migration_abandoned",
+          "classification": "abandoned",
+          "client": "盒-29",
+          "declaration": 4,
+          "declaration_chain": [
+            "campus-active.leases#4"
+          ],
+          "ends_never": false,
+          "ends_utc": "2026-12-06T07:00:00Z",
+          "findings": [],
+          "hardware": "00:1a:2b:3c:4d:04",
+          "ip": "192.0.2.13",
+          "line": 43,
+          "ref": "campus-active.leases#4",
+          "remaining_seconds": null,
+          "scope": "campus",
+          "seed_state": "held",
+          "uid_hex": "01001a2b3c4d04",
+          "until_tick": null
+        },
+        {
+          "binding_state": "active",
+          "cause": "migration_active_valid",
+          "classification": "active_valid",
+          "client": "车-18",
+          "declaration": 5,
+          "declaration_chain": [
+            "campus-active.leases#5"
+          ],
+          "ends_never": false,
+          "ends_utc": "2026-12-06T09:00:00Z",
+          "findings": [],
+          "hardware": "00:1a:2b:3c:4d:05",
+          "ip": "192.0.2.14",
+          "line": 55,
+          "ref": "campus-active.leases#5",
+          "remaining_seconds": 3600,
+          "scope": "campus",
+          "seed_state": "bound",
+          "uid_hex": "01001a2b3c4d05",
+          "until_tick": 60
+        },
+        {
+          "binding_state": "active",
+          "cause": "migration_unmapped",
+          "classification": "unmapped_binding",
+          "client": null,
+          "declaration": 7,
+          "declaration_chain": [
+            "campus-active.leases#7"
+          ],
+          "ends_never": false,
+          "ends_utc": "2026-12-06T09:10:00Z",
+          "findings": [],
+          "hardware": "00:1a:2b:3c:4d:66",
+          "ip": "192.0.2.16",
+          "line": 80,
+          "ref": "campus-active.leases#7",
+          "remaining_seconds": null,
+          "scope": "campus",
+          "seed_state": "held",
+          "uid_hex": "01001a2b3c4d66",
+          "until_tick": null
+        }
+      ],
+      "findings": [
+        {
+          "code": "missing_mapping",
+          "detail": "active_valid 声明（192.0.2.16）的 UID/MAC 未映射到录制终端号",
+          "hardware": "00:1a:2b:3c:4d:66",
+          "ip": "192.0.2.16",
+          "message": "声明中的 UID/MAC 没有映射到录制终端号，地址已保守隔离",
+          "ref": "campus-active.leases#7",
+          "severity": "warning",
+          "uid_hex": "01001a2b3c4d66"
+        }
+      ],
+      "format": "leaseway-migration-report/1",
+      "handover_utc": "2026-12-06T08:00:00Z",
+      "leases": {
+        "authoritative_ips": 6,
+        "bytes": 2497,
+        "complete_declarations": 7,
+        "file": "campus-active.leases",
+        "parse_errors": [],
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "skipped_other_blocks": 0,
+        "truncated": []
+      },
+      "mapping": {
+        "file": "mapping.json",
+        "mac_keys": 6,
+        "sha256": "910a94b52d4a0825462a24ca609b6eb3aa03fb7171454783e21306fc9ebba8f7",
+        "terminals": 6,
+        "uid_keys": 4
+      },
+      "seed_count": 6,
+      "status": "migrated_with_findings",
+      "strict_mapping": false,
+      "tick_seconds": 60
+    },
+    "tick_seconds": 60
+  },
+  "observations": [
+    {
+      "event": "a01",
+      "ip": "192.0.2.10",
+      "reply": "ack"
+    },
+    {
+      "event": "a04",
+      "ip": "192.0.2.12",
+      "reply": "offer"
+    },
+    {
+      "event": "a07",
+      "ip": "192.0.2.15",
+      "reply": "offer"
+    },
+    {
+      "event": "a09",
+      "ip": "192.0.2.11",
+      "reply": "ack"
+    }
+  ],
+  "scopes": [
+    {
+      "cidr": "192.0.2.0/24",
+      "gateway": "192.0.2.1",
+      "hold_ticks": 4,
+      "id": "campus",
+      "lease_ticks": 12,
+      "offer_ticks": 3,
+      "ranges": [
+        [
+          "192.0.2.10",
+          "192.0.2.16"
+        ]
+      ],
+      "reserved": [
+        {
+          "client": "屏-26",
+          "ip": "192.0.2.15"
+        }
+      ]
+    }
+  ],
+  "seed": [
+    {
+      "cause": "migration_active_valid",
+      "classification": "active_valid",
+      "client": "屏-41",
+      "ip": "192.0.2.10",
+      "scope": "campus",
+      "source": {
+        "binding_state": "active",
+        "declaration": 6,
+        "end_line": 77,
+        "ends_never": false,
+        "ends_utc": "2026-12-06T09:30:00Z",
+        "file": "campus-active.leases",
+        "hardware": "00:1a:2b:3c:4d:01",
+        "hostname": "ping-screen-41",
+        "ip": "192.0.2.10",
+        "kind": "isc-dhcpd-leases-v1",
+        "line": 67,
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "starts_utc": "2026-12-06T07:20:00Z",
+        "uid_hex": "01001a2b3c4d01"
+      },
+      "source_ref": "campus-active.leases#6",
+      "state": "bound",
+      "until": 90
+    },
+    {
+      "cause": "migration_ends_never",
+      "classification": "ends_never",
+      "client": "盒-05",
+      "ip": "192.0.2.11",
+      "scope": "campus",
+      "source": {
+        "binding_state": "active",
+        "declaration": 2,
+        "end_line": 28,
+        "ends_never": true,
+        "ends_utc": null,
+        "file": "campus-active.leases",
+        "hardware": "00:1a:2b:3c:4d:02",
+        "hostname": "box-05",
+        "ip": "192.0.2.11",
+        "kind": "isc-dhcpd-leases-v1",
+        "line": 19,
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "starts_utc": "2026-12-06T02:00:00Z",
+        "uid_hex": "01001a2b3c4d02"
+      },
+      "source_ref": "campus-active.leases#2",
+      "state": "bound",
+      "until": null
+    },
+    {
+      "cause": "migration_released",
+      "classification": "released",
+      "client": "秤-07",
+      "ip": "192.0.2.12",
+      "scope": "campus",
+      "source": {
+        "binding_state": "free",
+        "declaration": 3,
+        "end_line": 40,
+        "ends_never": false,
+        "ends_utc": "2026-12-06T07:52:00Z",
+        "file": "campus-active.leases",
+        "hardware": "00:1a:2b:3c:4d:03",
+        "hostname": "scale-07",
+        "ip": "192.0.2.12",
+        "kind": "isc-dhcpd-leases-v1",
+        "line": 31,
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "starts_utc": "2026-12-06T07:10:00Z",
+        "uid_hex": "01001a2b3c4d03"
+      },
+      "source_ref": "campus-active.leases#3",
+      "state": "absent",
+      "until": null
+    },
+    {
+      "cause": "migration_abandoned",
+      "classification": "abandoned",
+      "client": "盒-29",
+      "ip": "192.0.2.13",
+      "scope": "campus",
+      "source": {
+        "binding_state": "abandoned",
+        "declaration": 4,
+        "end_line": 52,
+        "ends_never": false,
+        "ends_utc": "2026-12-06T07:00:00Z",
+        "file": "campus-active.leases",
+        "hardware": "00:1a:2b:3c:4d:04",
+        "hostname": "box-29",
+        "ip": "192.0.2.13",
+        "kind": "isc-dhcpd-leases-v1",
+        "line": 43,
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "starts_utc": "2026-12-06T06:00:00Z",
+        "uid_hex": "01001a2b3c4d04"
+      },
+      "source_ref": "campus-active.leases#4",
+      "state": "held",
+      "until": null
+    },
+    {
+      "cause": "migration_active_valid",
+      "classification": "active_valid",
+      "client": "车-18",
+      "ip": "192.0.2.14",
+      "scope": "campus",
+      "source": {
+        "binding_state": "active",
+        "declaration": 5,
+        "end_line": 64,
+        "ends_never": false,
+        "ends_utc": "2026-12-06T09:00:00Z",
+        "file": "campus-active.leases",
+        "hardware": "00:1a:2b:3c:4d:05",
+        "hostname": "cart-18",
+        "ip": "192.0.2.14",
+        "kind": "isc-dhcpd-leases-v1",
+        "line": 55,
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "starts_utc": "2026-12-06T07:30:00Z",
+        "uid_hex": "01001a2b3c4d05"
+      },
+      "source_ref": "campus-active.leases#5",
+      "state": "bound",
+      "until": 60
+    },
+    {
+      "cause": "migration_unmapped",
+      "classification": "unmapped_binding",
+      "client": null,
+      "ip": "192.0.2.16",
+      "scope": "campus",
+      "source": {
+        "binding_state": "active",
+        "declaration": 7,
+        "end_line": 89,
+        "ends_never": false,
+        "ends_utc": "2026-12-06T09:10:00Z",
+        "file": "campus-active.leases",
+        "hardware": "00:1a:2b:3c:4d:66",
+        "hostname": "unknown-terminal",
+        "ip": "192.0.2.16",
+        "kind": "isc-dhcpd-leases-v1",
+        "line": 80,
+        "sha256": "171ad5cbc9ae9226770012985f5678ec5a29aa2fc741f3f721b993fa71e663bb",
+        "starts_utc": "2026-12-06T07:40:00Z",
+        "uid_hex": "01001a2b3c4d66"
+      },
+      "source_ref": "campus-active.leases#7",
+      "state": "held",
+      "until": null
+    }
+  ],
+  "windows": [
+    {
+      "circuit": "主楼",
+      "end": 9,
+      "relay": "198.51.100.7",
+      "start": 0
+    }
+  ]
+}

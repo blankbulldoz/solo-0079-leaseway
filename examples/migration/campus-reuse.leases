@@ -1,0 +1,89 @@
+# 苇港园区旧 ISC DHCP 服务器 dhcpd.leases 完整副本（迁移验证样例 B：复用对照）。
+# 与 campus-active.leases 相同交班点（2026-12-06T08:00:00Z）、相同映射与交班后录制，
+# 唯一关键差异：192.0.2.10 的最后一条完整声明是交班前不久的释放（binding state free）。
+# 于是同一交班后交换在样例 A 走续租 ACK，在样例 B 走 NAK 后重新提议/复用。
+server-duid "\000\001\000\001)\213\352\206\000\024\332\377\376\000\000\001";
+
+lease 192.0.2.10 {
+  starts 6 2026/12/05 22:00:00;
+  ends 0 2026/12/06 07:00:00;
+  tstp 0 2026/12/06 07:00:00;
+  cltt 6 2026/12/05 22:00:00;
+  binding state active;
+  next binding state free;
+  hardware ethernet 00:1a:2b:3c:4d:99;
+  uid "\001\000\032+<M\231";
+  client-hostname "old-screen";
+}
+
+lease 192.0.2.11 {
+  starts 0 2026/12/06 02:00:00;
+  ends never;
+  tstp 0 2026/12/06 02:00:00;
+  cltt 0 2026/12/06 02:00:00;
+  binding state active;
+  next binding state active;
+  hardware ethernet 00:1a:2b:3c:4d:02;
+  uid "\001\000\032+<M\002";
+  client-hostname "box-05";
+}
+
+lease 192.0.2.12 {
+  starts 0 2026/12/06 07:10:00;
+  ends 0 2026/12/06 07:52:00;
+  tstp 0 2026/12/06 07:52:00;
+  cltt 0 2026/12/06 07:10:00;
+  binding state free;
+  next binding state free;
+  hardware ethernet 00:1a:2b:3c:4d:03;
+  uid "\001\000\032+<M\003";
+  client-hostname "scale-07";
+}
+
+lease 192.0.2.13 {
+  starts 0 2026/12/06 06:00:00;
+  ends 0 2026/12/06 07:00:00;
+  tstp 0 2026/12/06 06:00:00;
+  cltt 0 2026/12/06 06:00:00;
+  binding state abandoned;
+  next binding state abandoned;
+  hardware ethernet 00:1a:2b:3c:4d:04;
+  uid "\001\000\032+<M\004";
+  client-hostname "box-29";
+}
+
+lease 192.0.2.14 {
+  starts 0 2026/12/06 07:30:00;
+  ends 0 2026/12/06 09:00:00;
+  tstp 0 2026/12/06 07:30:00;
+  cltt 0 2026/12/06 07:30:00;
+  binding state active;
+  next binding state free;
+  hardware ethernet 00:1a:2b:3c:4d:05;
+  uid "\001\000\032+<M\005";
+  client-hostname "cart-18";
+}
+
+lease 192.0.2.10 {
+  starts 0 2026/12/06 07:20:00;
+  ends 0 2026/12/06 07:58:00;
+  tstp 0 2026/12/06 07:58:00;
+  cltt 0 2026/12/06 07:20:00;
+  binding state free;
+  next binding state free;
+  hardware ethernet 00:1a:2b:3c:4d:01;
+  uid "\001\000\032+<M\001";
+  client-hostname "ping-screen-41";
+}
+
+lease 192.0.2.16 {
+  starts 0 2026/12/06 07:40:00;
+  ends 0 2026/12/06 09:10:00;
+  tstp 0 2026/12/06 07:40:00;
+  cltt 0 2026/12/06 07:40:00;
+  binding state active;
+  next binding state free;
+  hardware ethernet 00:1a:2b:3c:4d:66;
+  uid "\001\000\032+<Mf";
+  client-hostname "unknown-terminal";
+}

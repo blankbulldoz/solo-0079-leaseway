@@ -1,0 +1,383 @@
+{
+  "content_id": "416ef263aca674ecbe4f0e5000e35e656084b30b12102d63ff67e19d33ac32f7",
+  "format": 1,
+  "patch": {
+    "ranges": [
+      [
+        "192.0.2.10",
+        "192.0.2.12"
+      ]
+    ],
+    "scope": "loom"
+  },
+  "recording": {
+    "attachments": [
+      {
+        "circuit": "东侧备线",
+        "enabled": false,
+        "relay": "198.51.100.7",
+        "scope": "loom"
+      },
+      {
+        "circuit": "织造楼",
+        "enabled": true,
+        "relay": "198.51.100.7",
+        "scope": "loom"
+      },
+      {
+        "circuit": "计量楼",
+        "enabled": true,
+        "relay": "198.51.100.8",
+        "scope": "meter"
+      }
+    ],
+    "caption": "苇港园区 · 早班租约",
+    "events": [
+      {
+        "circuit": "织造楼",
+        "client": "车-18",
+        "id": "e01",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 0
+      },
+      {
+        "circuit": "织造楼",
+        "client": "车-18",
+        "id": "e02",
+        "ip": "192.0.2.10",
+        "kind": "select",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 1
+      },
+      {
+        "circuit": "织造楼",
+        "client": "秤-07",
+        "id": "e03",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 1
+      },
+      {
+        "circuit": "织造楼",
+        "client": "秤-07",
+        "id": "e04",
+        "ip": "192.0.2.12",
+        "kind": "select",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 2
+      },
+      {
+        "circuit": "织造楼",
+        "client": "屏-26",
+        "id": "e05",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 2
+      },
+      {
+        "circuit": "织造楼",
+        "client": "屏-26",
+        "id": "e06",
+        "ip": "192.0.2.11",
+        "kind": "select",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 3
+      },
+      {
+        "circuit": "织造楼",
+        "client": "盒-05",
+        "id": "e07",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 3
+      },
+      {
+        "circuit": "织造楼",
+        "client": "盒-05",
+        "id": "e08",
+        "ip": "192.0.2.13",
+        "kind": "decline",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 4
+      },
+      {
+        "circuit": "织造楼",
+        "client": "盒-29",
+        "id": "e09",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 4
+      },
+      {
+        "circuit": "计量楼",
+        "client": "车-18",
+        "id": "e10",
+        "kind": "discover",
+        "relay": "198.51.100.8",
+        "seq": 2,
+        "tick": 4
+      },
+      {
+        "circuit": "计量楼",
+        "client": "车-18",
+        "id": "e11",
+        "ip": "203.0.113.10",
+        "kind": "select",
+        "relay": "198.51.100.8",
+        "seq": 0,
+        "tick": 5
+      },
+      {
+        "circuit": "织造楼",
+        "client": "屏-26",
+        "id": "e12",
+        "ip": "192.0.2.11",
+        "kind": "renew",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 5
+      },
+      {
+        "circuit": "织造楼",
+        "client": "秤-07",
+        "id": "e13",
+        "ip": "192.0.2.12",
+        "kind": "renew",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 6
+      },
+      {
+        "circuit": "织造楼",
+        "client": "盒-29",
+        "id": "e14",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 6
+      },
+      {
+        "circuit": "织造楼",
+        "client": "盒-29",
+        "id": "e15",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 7
+      },
+      {
+        "circuit": "织造楼",
+        "client": "车-18",
+        "id": "e16",
+        "ip": "192.0.2.10",
+        "kind": "renew",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 8
+      },
+      {
+        "circuit": "织造楼",
+        "client": "屏-41",
+        "id": "e17",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 8
+      },
+      {
+        "circuit": "织造楼",
+        "client": "屏-41",
+        "id": "e18",
+        "ip": "192.0.2.10",
+        "kind": "select",
+        "relay": "198.51.100.7",
+        "seq": 2,
+        "tick": 8
+      },
+      {
+        "circuit": "织造楼",
+        "client": "盒-29",
+        "id": "e19",
+        "ip": "192.0.2.13",
+        "kind": "select",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 9
+      },
+      {
+        "circuit": "东侧备线",
+        "client": "秤-24",
+        "id": "e20",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 1,
+        "tick": 9
+      },
+      {
+        "circuit": "漏录线路",
+        "client": "秤-24",
+        "id": "e21",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 2,
+        "tick": 9
+      },
+      {
+        "circuit": "织造楼",
+        "client": "秤-07",
+        "id": "e22",
+        "ip": "192.0.2.12",
+        "kind": "release",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 10
+      },
+      {
+        "circuit": "织造楼",
+        "client": "秤-07",
+        "id": "e23",
+        "kind": "discover",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 12
+      },
+      {
+        "circuit": "织造楼",
+        "client": "秤-07",
+        "id": "e24",
+        "ip": "192.0.2.12",
+        "kind": "select",
+        "relay": "198.51.100.7",
+        "seq": 0,
+        "tick": 13
+      },
+      {
+        "circuit": "计量楼",
+        "client": "屏-41",
+        "id": "e25",
+        "kind": "discover",
+        "relay": "198.51.100.8",
+        "seq": 0,
+        "tick": 14
+      },
+      {
+        "circuit": "计量楼",
+        "client": "屏-41",
+        "id": "e26",
+        "ip": "203.0.113.10",
+        "kind": "select",
+        "relay": "198.51.100.8",
+        "seq": 0,
+        "tick": 15
+      }
+    ],
+    "format": 1,
+    "horizon": 25,
+    "observations": [
+      {
+        "event": "e01",
+        "ip": "192.0.2.10",
+        "reply": "offer"
+      },
+      {
+        "event": "e02",
+        "ip": "192.0.2.10",
+        "reply": "ack"
+      },
+      {
+        "event": "e04",
+        "ip": "192.0.2.12",
+        "reply": "ack"
+      },
+      {
+        "event": "e10",
+        "ip": "203.0.113.10",
+        "reply": "offer"
+      },
+      {
+        "event": "e11",
+        "ip": "203.0.113.11",
+        "reply": "ack"
+      },
+      {
+        "event": "e16",
+        "ip": null,
+        "reply": "nak"
+      },
+      {
+        "event": "e20",
+        "ip": null,
+        "reply": "nak"
+      }
+    ],
+    "scopes": [
+      {
+        "cidr": "192.0.2.0/27",
+        "gateway": "192.0.2.1",
+        "hold_ticks": 3,
+        "id": "loom",
+        "lease_ticks": 7,
+        "offer_ticks": 2,
+        "ranges": [
+          [
+            "192.0.2.10",
+            "192.0.2.13"
+          ]
+        ],
+        "reserved": [
+          {
+            "client": "秤-07",
+            "ip": "192.0.2.12"
+          }
+        ]
+      },
+      {
+        "cidr": "203.0.113.0/27",
+        "gateway": "203.0.113.1",
+        "hold_ticks": 4,
+        "id": "meter",
+        "lease_ticks": 8,
+        "offer_ticks": 3,
+        "ranges": [
+          [
+            "203.0.113.10",
+            "203.0.113.13"
+          ]
+        ],
+        "reserved": []
+      }
+    ],
+    "windows": [
+      {
+        "circuit": "织造楼",
+        "end": 9,
+        "relay": "198.51.100.7",
+        "start": 0
+      },
+      {
+        "circuit": "织造楼",
+        "end": 14,
+        "relay": "198.51.100.7",
+        "start": 12
+      },
+      {
+        "circuit": "计量楼",
+        "end": 6,
+        "relay": "198.51.100.8",
+        "start": 4
+      }
+    ]
+  },
+  "recording_id": "0653f419d279db6e369587052d39c9cd4c03b4e9446f790434e1ca3580df0dcb",
+  "result_id": "0c61f7def09dc6189318d822547e1a100c6698d56b309d0f3ee56fad706f7371"
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "campus",
+    "cidr": "192.0.2.0/24",
+    "gateway": "192.0.2.1",
+    "ranges": [
+      ["192.0.2.10", "192.0.2.16"]
+    ],
+    "reserved": [
+      {
+        "ip": "192.0.2.15",
+        "client": "屏-26"
+      }
+    ],
+    "lease_ticks": 12,
+    "offer_ticks": 3,
+    "hold_ticks": 4
+  }
+]

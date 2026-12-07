@@ -2,6 +2,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from leaseway.errors import Invalid, Missing
+from leaseway.migration.build import MigrationRejected
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = {
@@ -12,6 +13,16 @@ STATIC = {
     '/words.js': ('web/words.js', 'text/javascript; charset=utf-8'),
     '/timeline.js': ('web/timeline.js', 'text/javascript; charset=utf-8'),
     '/examples/yard.json': ('examples/yard.json', 'application/json; charset=utf-8'),
+    '/examples/migration/campus-active.leases': ('examples/migration/campus-active.leases',
+                                                 'text/plain; charset=utf-8'),
+    '/examples/migration/campus-reuse.leases': ('examples/migration/campus-reuse.leases',
+                                                'text/plain; charset=utf-8'),
+    '/examples/migration/mapping.json': ('examples/migration/mapping.json',
+                                         'application/json; charset=utf-8'),
+    '/examples/migration/after-shift.json': ('examples/migration/after-shift.json',
+                                             'application/json; charset=utf-8'),
+    '/examples/migration/scopes.json': ('examples/migration/scopes.json',
+                                        'application/json; charset=utf-8'),
 }
 
 
@@ -41,6 +52,11 @@ def route(workspace, method, target, payload):
             return 201, workspace.import_recording(payload)
     if path == '/api/handoffs/verify' and method == 'POST':
         return 200, workspace.verify(payload)
+    if path == '/api/migrations' and method == 'POST':
+        try:
+            return 200, workspace.migrate(payload)
+        except MigrationRejected as exc:
+            return 400, {'error': str(exc), 'report': exc.report}
     if len(parts) == 3 and parts[:2] == ['api', 'handoffs'] and method == 'GET':
         return 200, workspace.handoff(parts[2])
     if len(parts) == 4 and parts[:2] == ['api', 'recordings']:

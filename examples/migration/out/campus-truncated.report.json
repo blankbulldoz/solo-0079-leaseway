@@ -1,0 +1,41 @@
+{
+  "counts": {},
+  "entries": [],
+  "findings": [
+    {
+      "code": "truncated_declaration",
+      "detail": "lease 192.0.2.20 从第 93 行开始，到文件尾仍缺少闭合 }，已见 binding state active",
+      "ip": "192.0.2.20",
+      "message": "租约文件尾部存在半条声明，必须提供完整副本后才能确认迁移",
+      "ref": "campus-truncated.leases:line:93",
+      "severity": "blocker"
+    }
+  ],
+  "format": "leaseway-migration-report/1",
+  "handover_utc": "2026-12-06T08:00:00Z",
+  "leases": {
+    "authoritative_ips": 6,
+    "bytes": 2799,
+    "complete_declarations": 7,
+    "file": "campus-truncated.leases",
+    "parse_errors": [],
+    "sha256": "a7d67d2f86dd24cfb30da1da9a6206c845cf8fdc88b0c3c12de4ff21b560d5ef",
+    "skipped_other_blocks": 0,
+    "truncated": [
+      {
+        "detail": "lease 192.0.2.20 从第 93 行开始，到文件尾仍缺少闭合 }，已见 binding state active",
+        "ip": "192.0.2.20",
+        "line": 93,
+        "reason": "lease_block_unterminated"
+      }
+    ]
+  },
+  "mapping": {
+    "file": "mapping.json"
+  },
+  "reason": "incomplete_leases_copy",
+  "seed_count": 0,
+  "status": "rejected",
+  "strict_mapping": false,
+  "tick_seconds": 60
+}

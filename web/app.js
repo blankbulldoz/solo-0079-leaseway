@@ -1,4 +1,5 @@
-import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderTimeline} from './views.js';
+import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderTimeline, table} from './views.js';
+import {word} from './words.js';
 
 const state = {recording: null, board: null, scope: null, tick: 0};
 const api = async (url, options = {}) => {
@@ -166,6 +167,101 @@ document.querySelectorAll('#tabs button').forEach(button => button.addEventListe
   document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== button.dataset.panel; });
   if (button.dataset.panel === 'replay') draw();
 }));
+
+// ---- 旧 dhcpd.leases 迁移入口 ----
+const migrationState = {after: null, scopes: null};
+const readTextFile = async input => {
+  const [file] = input.files;
+  if (!file) return null;
+  return await file.text();
+};
+function renderMigrationReport(report) {
+  byId('m-status').textContent = report.status === 'rejected' ? '已拒绝确认' : report.status;
+  const counts = Object.entries(report.counts || {})
+    .map(([key, value]) => `${word(key) === key ? key : word(key)} ${value}`).join(' · ');
+  byId('m-summary').textContent =
+    `交班点 ${report.handover_utc} · 每刻度 ${report.tick_seconds} 秒 · 完整声明 ${report.leases?.complete_declarations ?? 0} 条 / 权威 IP ${report.leases?.authoritative_ips ?? 0} 个`
+    + (counts ? ` · 分类 ${counts}` : '') + (report.seed_count != null ? ` · 起始状态 ${report.seed_count} 条` : '');
+  table(byId('m-findings'), ['级别', '代码', '地址', '说明'],
+    (report.findings || []).map(item => [item.severity, item.code, item.ip ?? '—', item.detail || item.message]));
+  if (report.entries?.length) {
+    table(byId('m-entries'), ['IP', '作用域', '分类', '起始状态', '终端', '到期刻度', '来源声明'],
+      report.entries.map(row => [row.ip, row.scope, word(row.classification), word(row.seed_state ?? '—'),
+        row.client ?? '—', row.until_tick ?? '不到期', row.ref]));
+  }
+}
+byId('m-leases-file').addEventListener('change', async event => {
+  const text = await readTextFile(event.target);
+  if (text != null) byId('m-leases').value = text;
+  event.target.value = '';
+});
+byId('m-mapping-file').addEventListener('change', async event => {
+  const text = await readTextFile(event.target);
+  if (text != null) byId('m-mapping').value = text;
+  event.target.value = '';
+});
+byId('m-after-file').addEventListener('change', async event => {
+  const text = await readTextFile(event.target);
+  if (text == null) return;
+  try {
+    migrationState.after = JSON.parse(text);
+    byId('m-after-name').textContent = event.target.files[0].name;
+  } catch (error) { fail(new Error(`交班后录制不是有效 JSON：${error.message}`)); }
+  event.target.value = '';
+});
+byId('m-scopes-file').addEventListener('change', async event => {
+  const text = await readTextFile(event.target);
+  if (text == null) return;
+  try {
+    migrationState.scopes = JSON.parse(text);
+    byId('m-scopes-name').textContent = event.target.files[0].name;
+  } catch (error) { fail(new Error(`作用域文件不是有效 JSON：${error.message}`)); }
+  event.target.value = '';
+});
+byId('m-sample').addEventListener('click', async () => {
+  try {
+    const [leases, mapping, after, scopes] = await Promise.all([
+      fetch('/examples/migration/campus-active.leases').then(r => { if (!r.ok) throw new Error('样例租约缺失'); return r.text(); }),
+      fetch('/examples/migration/mapping.json').then(r => r.json()),
+      fetch('/examples/migration/after-shift.json').then(r => r.json()),
+      fetch('/examples/migration/scopes.json').then(r => r.json()),
+    ]);
+    byId('m-leases').value = leases;
+    byId('m-mapping').value = JSON.stringify(mapping, null, 2);
+    migrationState.after = after;
+    migrationState.scopes = scopes;
+    byId('m-after-name').textContent = 'after-shift.json（A 样例内置）';
+    byId('m-scopes-name').textContent = 'scopes.json（A 样例内置）';
+    message('已载入 A 样例；可直接执行迁移，或改粘贴 B 样例租约对照');
+  } catch (error) { fail(error); }
+});
+byId('m-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    if (!migrationState.after) throw new Error('请先选择交班后录制 JSON');
+    let mapping;
+    try { mapping = JSON.parse(byId('m-mapping').value); }
+    catch (error) { throw new Error(`映射 JSON 无效：${error.message}`); }
+    const payload = {
+      leases_text: byId('m-leases').value,
+      handover: byId('m-handover').value.trim(),
+      tick_seconds: Number(byId('m-tick-seconds').value),
+      mapping, after: migrationState.after,
+      strict_mapping: byId('m-strict').checked,
+    };
+    if (migrationState.scopes) payload.scopes = migrationState.scopes;
+    const response = await fetch('/api/migrations', jsonOptions(payload));
+    const value = await response.json();
+    if (!response.ok) {
+      if (value.report) renderMigrationReport(value.report);
+      throw new Error(value.error || '迁移失败');
+    }
+    renderMigrationReport(value.report);
+    message(`迁移完成：${value.report.status}，正在导入工作台`);
+    await importRecording(value.recording);
+    document.querySelector('#tabs button[data-panel="replay"]').click();
+  } catch (error) { fail(error); }
+});
 new ResizeObserver(() => {
   if (state.board && !byId('replay').hidden) draw();
 }).observe(byId('timeline'));

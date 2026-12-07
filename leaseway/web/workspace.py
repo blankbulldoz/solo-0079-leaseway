@@ -7,6 +7,7 @@ from leaseway.insight.comparison import compare
 from leaseway.insight.evidence import listening_report
 from leaseway.insight.frames import frame
 from leaseway.insight.relays import attachment_report
+from leaseway.migration.build import migrate_payload
 from leaseway.recording.document import load_recording
 from leaseway.recording.fields import address, integer, object_of
 
@@ -55,6 +56,10 @@ class Workspace:
 
     def compare(self, key, patch):
         return compare(self.recording(key), patch)
+
+    def migrate(self, payload):
+        result = migrate_payload(payload)
+        return {'recording': result.raw, 'report': result.report}
 
     def seal(self, key, patch):
         packet = package(self.recording(key), patch)

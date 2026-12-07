@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "caption": "苇港园区 · 交班后回放（r010 迁移验证）",
+  "horizon": 14,
+  "scopes": [
+    {
+      "id": "campus",
+      "cidr": "192.0.2.0/24",
+      "gateway": "192.0.2.1",
+      "ranges": [
+        ["192.0.2.10", "192.0.2.16"]
+      ],
+      "reserved": [
+        {
+          "ip": "192.0.2.15",
+          "client": "屏-26"
+        }
+      ],
+      "lease_ticks": 12,
+      "offer_ticks": 3,
+      "hold_ticks": 4
+    }
+  ],
+  "attachments": [
+    {
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "scope": "campus",
+      "enabled": true
+    }
+  ],
+  "events": [
+    {
+      "id": "a01",
+      "tick": 1,
+      "seq": 0,
+      "kind": "renew",
+      "client": "屏-41",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.10"
+    },
+    {
+      "id": "a02",
+      "tick": 2,
+      "seq": 0,
+      "kind": "discover",
+      "client": "屏-41",
+      "relay": "198.51.100.7",
+      "circuit": "主楼"
+    },
+    {
+      "id": "a03",
+      "tick": 3,
+      "seq": 0,
+      "kind": "select",
+      "client": "屏-41",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.10"
+    },
+    {
+      "id": "a04",
+      "tick": 3,
+      "seq": 1,
+      "kind": "discover",
+      "client": "秤-07",
+      "relay": "198.51.100.7",
+      "circuit": "主楼"
+    },
+    {
+      "id": "a05",
+      "tick": 4,
+      "seq": 0,
+      "kind": "select",
+      "client": "秤-07",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.12"
+    },
+    {
+      "id": "a06",
+      "tick": 5,
+      "seq": 0,
+      "kind": "discover",
+      "client": "盒-29",
+      "relay": "198.51.100.7",
+      "circuit": "主楼"
+    },
+    {
+      "id": "a07",
+      "tick": 6,
+      "seq": 0,
+      "kind": "discover",
+      "client": "屏-26",
+      "relay": "198.51.100.7",
+      "circuit": "主楼"
+    },
+    {
+      "id": "a08",
+      "tick": 7,
+      "seq": 0,
+      "kind": "select",
+      "client": "屏-26",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.15"
+    },
+    {
+      "id": "a09",
+      "tick": 8,
+      "seq": 0,
+      "kind": "renew",
+      "client": "盒-05",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.11"
+    },
+    {
+      "id": "a10",
+      "tick": 9,
+      "seq": 0,
+      "kind": "release",
+      "client": "车-18",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.14"
+    },
+    {
+      "id": "a11",
+      "tick": 10,
+      "seq": 0,
+      "kind": "discover",
+      "client": "车-18",
+      "relay": "198.51.100.7",
+      "circuit": "主楼"
+    },
+    {
+      "id": "a12",
+      "tick": 11,
+      "seq": 0,
+      "kind": "select",
+      "client": "车-18",
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "ip": "192.0.2.14"
+    },
+    {
+      "id": "a13",
+      "tick": 12,
+      "seq": 0,
+      "kind": "discover",
+      "client": "屏-30",
+      "relay": "198.51.100.7",
+      "circuit": "主楼"
+    }
+  ],
+  "windows": [
+    {
+      "relay": "198.51.100.7",
+      "circuit": "主楼",
+      "start": 0,
+      "end": 9
+    }
+  ],
+  "observations": [
+    {
+      "event": "a01",
+      "reply": "ack",
+      "ip": "192.0.2.10"
+    },
+    {
+      "event": "a04",
+      "reply": "offer",
+      "ip": "192.0.2.12"
+    },
+    {
+      "event": "a07",
+      "reply": "offer",
+      "ip": "192.0.2.15"
+    },
+    {
+      "event": "a09",
+      "reply": "ack",
+      "ip": "192.0.2.11"
+    }
+  ]
+}

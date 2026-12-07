@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from leaseway.engine.exchange import apply_exchange
 from leaseway.engine.registry import LeaseRegistry
+from leaseway.engine.seed import apply_seed
 from leaseway.insight.capacity import sample
 
 
@@ -18,6 +19,7 @@ class Run:
 def replay(recording, through=None):
     finish = recording.horizon - 1 if through is None else through
     registry = LeaseRegistry(recording.scopes)
+    apply_seed(registry, recording.seed)
     positions = defaultdict(list)
     for event in recording.events:
         if event.tick > finish:
