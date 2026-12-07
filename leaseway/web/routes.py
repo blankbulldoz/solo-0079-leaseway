@@ -61,6 +61,8 @@ def route(workspace, method, target, payload):
             match action:
                 case 'compare':
                     return 200, workspace.compare(key, payload)
+                case 'retirement':
+                    return 200, workspace.retire(key, payload)
                 case 'handoffs':
                     return 201, workspace.seal(key, payload)
     raise Missing('没有该入口')

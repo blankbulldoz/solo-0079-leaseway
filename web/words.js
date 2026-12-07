@@ -8,6 +8,9 @@ export const labels = {
   missing: '预期答复未见', unknown: '覆盖外未知', confirmed: '确认一致', no_reply: '无预期答复',
   different: '答复有差异', unexpected: '额外答复', reply: '答复变化', lease: '租约变化', reason: '原因变化',
   ack: 'ACK', nak: 'NAK', offer: 'OFFER',
+  retiring: '退池停发', scheduled: '可排期', infeasible: '无合规排期',
+  batch: '批次受阻', capacity: '刻度上限', dependency: '批次依赖', coupling: '联合制约', protected: '受保护请求',
+  on_time: '如期', overdue: '逾期', yes: '可行', no: '不可行', unchecked: '未核对',
 };
 export const word = key => labels[key] ?? key ?? '—';
 export const colors = {

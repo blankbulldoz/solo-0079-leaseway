@@ -7,6 +7,7 @@ from leaseway.insight.comparison import compare
 from leaseway.insight.evidence import listening_report
 from leaseway.insight.frames import frame
 from leaseway.insight.relays import attachment_report
+from leaseway.insight.scheduling import schedule_retirement
 from leaseway.recording.document import load_recording
 from leaseway.recording.fields import address, integer, object_of
 
@@ -55,6 +56,9 @@ class Workspace:
 
     def compare(self, key, patch):
         return compare(self.recording(key), patch)
+
+    def retire(self, key, plan):
+        return schedule_retirement(self.recording(key), plan)
 
     def seal(self, key, patch):
         packet = package(self.recording(key), patch)

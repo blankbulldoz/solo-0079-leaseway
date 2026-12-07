@@ -1,4 +1,4 @@
-import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderTimeline} from './views.js';
+import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderRetirement, renderTimeline} from './views.js';
 
 const state = {recording: null, board: null, scope: null, tick: 0};
 const api = async (url, options = {}) => {
@@ -21,6 +21,28 @@ function message(text, error = false) {
 }
 function fail(error) { message(error.message, true); }
 function currentScope() { return state.board.scopes.find(scope => scope.id === state.scope); }
+const ipToInt = ip => ip.split('.').reduce((value, part) => value * 256 + Number(part), 0);
+const intToIp = value => [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join('.');
+function dynamicAddresses(scope, limit) {
+  const reserved = new Set(scope.reserved.map(row => row.ip));
+  const result = [];
+  for (const [start, end] of scope.ranges) {
+    for (let value = ipToInt(start); value <= ipToInt(end) && result.length < limit; value++) {
+      const ip = intToIp(value);
+      if (!reserved.has(ip)) result.push(ip);
+    }
+  }
+  return result;
+}
+function retireTemplate() {
+  const scope = currentScope();
+  const last = state.board.horizon - 1;
+  const batches = dynamicAddresses(scope, 2).map((ip, index) => ({
+    id: `b${index + 1}`, addresses: [ip], window: [0, last], deadline: last,
+    depends_on: index ? ['b1'] : [],
+  }));
+  return JSON.stringify({scope: scope.id, per_tick_cap: 1, protected: [], batches}, null, 2);
+}
 function draw() {
   const scope = currentScope();
   if (!scope) return;
@@ -36,9 +58,12 @@ async function loadBoard(id) {
   state.board = board;
   state.tick = 0;
   byId('seal').disabled = true;
-  for (const key of ['history', 'relays', 'moves', 'expected', 'evidence-summary', 'differences', 'comparison-summary']) {
+  for (const key of ['history', 'relays', 'moves', 'expected', 'evidence-summary', 'differences', 'comparison-summary',
+                     'retire-schedule', 'retire-blockers', 'retire-stuck', 'retire-isolation', 'retire-protected', 'retire-changed']) {
     byId(key).replaceChildren();
   }
+  for (const key of ['retire-blockers-card', 'retire-isolation-card', 'retire-changed-card']) byId(key).hidden = true;
+  byId('retire-summary').textContent = '';
   state.scope = state.board.scopes[0].id;
   byId('caption').textContent = state.board.caption;
   byId('horizon').textContent = `[0, ${state.board.horizon}) · ${state.board.event_count} 个事件`;
@@ -60,6 +85,7 @@ async function loadBoard(id) {
       document.querySelectorAll('#scopes button').forEach(item => item.setAttribute('aria-current', item.dataset.scope === state.scope));
       byId('history').replaceChildren();
       byId('patch').value = JSON.stringify({scope: state.scope, ranges: scope.ranges}, null, 2);
+      byId('retire-plan').value = retireTemplate();
       byId('seal').disabled = true;
       refreshFrame();
     });
@@ -70,6 +96,7 @@ async function loadBoard(id) {
   byId('empty').hidden = true;
   byId('work').hidden = false;
   byId('patch').value = JSON.stringify({scope: state.scope, ranges: state.board.scopes[0].ranges}, null, 2);
+  byId('retire-plan').value = retireTemplate();
   await refreshFrame();
   try {
     const [relays, evidence] = await Promise.all(['relays', 'evidence'].map(action => api(`/api/recordings/${id}/${action}`)));
@@ -148,6 +175,18 @@ byId('seal').addEventListener('click', async () => {
     const packet = await api(`/api/handoffs/${result.id}`);
     download(`leaseway-${result.id}.json`, packet);
     message('已下载可独立复核的交接凭据');
+  } catch (error) { fail(error); }
+});
+byId('retire-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    const id = state.recording;
+    const text = byId('retire-plan').value;
+    const report = await api(`/api/recordings/${id}/retirement`, jsonOptions(JSON.parse(text)));
+    if (state.recording !== id || byId('retire-plan').value !== text) return;
+    renderRetirement(report);
+    if (report.status === 'scheduled') message(`已排出最早完成刻度 ${report.completion}`);
+    else message('没有合规排期，已列出受阻批次、地址与交换', true);
   } catch (error) { fail(error); }
 });
 byId('verify').addEventListener('change', async event => {

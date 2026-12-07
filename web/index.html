@@ -38,6 +38,7 @@
           <button type="button" data-panel="attachment">中继附着</button>
           <button type="button" data-panel="evidence">监听证据</button>
           <button type="button" data-panel="compare">候选改动</button>
+          <button type="button" data-panel="retire">退池排期</button>
         </nav>
         <section id="replay" class="panel">
           <div id="metrics" class="metrics"></div>
@@ -82,6 +83,39 @@
             </div>
           </div>
           <div class="card"><div class="card-top"><h2>候选影响</h2><span id="comparison-summary" class="caption"></span></div><div id="differences" class="scroller"></div></div>
+        </section>
+        <section id="retire" class="panel" hidden>
+          <div class="split">
+            <div class="card">
+              <div class="card-top"><h2>退池计划</h2></div>
+              <form id="retire-form" class="card-body">
+                <label for="retire-plan">批次地址、切换窗口、截止刻度、批间依赖、每刻度上限与受保护终端</label>
+                <textarea id="retire-plan" rows="14" spellcheck="false" required></textarea>
+                <div class="actions"><button class="primary">计算排期</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-top"><h2>排期结论</h2><span id="retire-summary" class="caption"></span></div>
+              <div id="retire-schedule" class="scroller"></div>
+            </div>
+          </div>
+          <div class="card" id="retire-blockers-card" hidden>
+            <div class="card-top"><h2>受阻明细</h2></div>
+            <div id="retire-blockers" class="scroller"></div>
+            <div id="retire-stuck" class="scroller"></div>
+          </div>
+          <div class="card" id="retire-isolation-card" hidden>
+            <div class="card-top"><h2>单批核对</h2></div>
+            <div id="retire-isolation" class="scroller"></div>
+          </div>
+          <div class="card">
+            <div class="card-top"><h2>受保护请求核对</h2></div>
+            <div id="retire-protected" class="scroller"></div>
+          </div>
+          <div class="card" id="retire-changed-card" hidden>
+            <div class="card-top"><h2>受影响交换</h2></div>
+            <div id="retire-changed" class="scroller"></div>
+          </div>
         </section>
       </div>
     </main>

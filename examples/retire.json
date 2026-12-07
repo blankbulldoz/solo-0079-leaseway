@@ -1,0 +1,28 @@
+{
+  "scope": "loom",
+  "per_tick_cap": 1,
+  "protected": ["屏-41"],
+  "batches": [
+    {
+      "id": "b1",
+      "addresses": ["192.0.2.13"],
+      "window": [2, 6],
+      "deadline": 12,
+      "depends_on": []
+    },
+    {
+      "id": "b2",
+      "addresses": ["192.0.2.10"],
+      "window": [4, 10],
+      "deadline": 16,
+      "depends_on": ["b1"]
+    },
+    {
+      "id": "b3",
+      "addresses": ["192.0.2.11"],
+      "window": [3, 9],
+      "deadline": 14,
+      "depends_on": []
+    }
+  ]
+}

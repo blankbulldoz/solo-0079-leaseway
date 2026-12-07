@@ -20,10 +20,11 @@ python3 -m leaseway --port 8179 --data .leaseway-data
 - 中继附着显示未知、停用和正确附着的处理原因，并列出跨作用域绑定。
 - 监听证据只在有覆盖时把未观测到的预期答复标为缺失，覆盖外显示未知。
 - 候选改动支持作用域动态范围、保留规则和租期参数，分别重放基线和候选并输出差异。结果可封存为交接凭据，并在独立入口重新加载和复算。
+- 退池排期按批计算切换刻度：给出全部退完的最早排期、每批停发与最后占用退出刻度、受保护终端核对；无合规排期时列出受阻批次、地址与交换。示例计划见 `examples/retire.json`。
 
 ## HTTP 入口
 
-`GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/handoffs` 和 `POST /api/handoffs/verify`。
+`GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/retirement`、`POST /api/recordings/{id}/handoffs` 和 `POST /api/handoffs/verify`。
 
 ## 验证边界
 

@@ -37,6 +37,11 @@
       "responsibility": "应用池候选并在同一录制下双重重放"
     },
     {
+      "id": "retirement-planner",
+      "name": "退池排期",
+      "responsibility": "按批搜索退池切换刻度并给出受阻诊断"
+    },
+    {
       "id": "content-handoff",
       "name": "内容与交接",
       "responsibility": "以规范 JSON 和 SHA-256 保存并复核交接件"
@@ -194,6 +199,24 @@
       ]
     },
     {
+      "id": "retirement-schedule",
+      "name": "计算分批退池排期",
+      "entry": "POST /api/recordings/{id}/retirement 或退池排期工作面",
+      "success": "给出最早完成排期、每批停发与退出刻度、受保护核对",
+      "failure": "无合规排期时列出受阻批次、交换和地址",
+      "verification": "示例计划可复现最优排期",
+      "module_ids": [
+        "http-boundary",
+        "retirement-planner",
+        "event-clock",
+        "lease-register"
+      ],
+      "steps": [
+        "校验退池计划并基线重放",
+        "搜索切换刻度并核对占用与受保护请求"
+      ]
+    },
+    {
       "id": "handoff-seal",
       "name": "封存交接凭据",
       "entry": "下载交接凭据",
@@ -239,6 +262,7 @@
       "作用域和附着归属",
       "保留与共享池容量分账",
       "双侧候选重放",
+      "退池切换回放与最早完成搜索",
       "观测证据边界",
       "原子内容写入",
       "交接独立重算"

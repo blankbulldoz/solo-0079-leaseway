@@ -91,3 +91,55 @@ export function renderComparison(report) {
     row.before.until, `${describeReply(row.after.reply, row.after.ip)} · ${word(row.after.reason)}`, row.after.until,
   ]), '候选没有改变交换结果。');
 }
+
+export function renderRetirement(report) {
+  const scheduled = report.status === 'scheduled';
+  byId('retire-blockers-card').hidden = scheduled;
+  byId('retire-isolation-card').hidden = scheduled;
+  byId('retire-changed-card').hidden = !scheduled;
+  if (scheduled) {
+    byId('retire-summary').textContent = `可排期 · 全部退完于刻度 ${report.completion}`;
+    table(byId('retire-schedule'),
+      ['批次', '地址数', '切换停发刻度', '允许窗口', '最后占用退出', '退池截止', '依赖'],
+      report.schedule.map(row => [
+        row.batch, row.size, row.switch, `[${row.window[0]}, ${row.window[1]}]`, row.drained,
+        row.deadline, row.depends_on.join('、') || '—',
+      ]));
+    table(byId('retire-protected'), ['事件', '刻度', '终端', '操作', '答复'],
+      report.protected.map(row => [row.event, row.tick, row.client, word(row.kind), describeReply(row.reply, row.ip)]),
+      '窗口内没有受保护终端的成功绑定或续租。');
+    table(byId('retire-changed'), ['事件', '刻度', '终端', '操作', '原答复', '现答复', '现原因'],
+      report.changed.exchanges.map(row => [
+        row.event, row.tick, row.client, word(row.op), describeReply(row.before.reply, row.before.ip),
+        describeReply(row.after.reply, row.after.ip), word(row.after.reason),
+      ]), '没有交换因退池改变。');
+    return;
+  }
+  byId('retire-summary').textContent = `无合规排期 · ${report.blockers.length} 条受阻明细`;
+  const attempt = report.attempt;
+  table(byId('retire-schedule'), ['批次', '切换停发刻度', '最后占用退出', '退池截止', '结论'],
+    (attempt?.schedule ?? []).map(row => [
+      row.batch, row.switch, row.drained ?? '窗口内未退完', row.deadline, word(row.ok ? 'on_time' : 'overdue'),
+    ]), attempt ? '没有记录。' : '切换窗口、批间依赖与每刻度上限互斥，给不出参考排期。');
+  table(byId('retire-blockers'), ['类型', '批次', '说明'], report.blockers.map(row => [
+    word(row.kind), row.batch ?? '—', row.detail,
+  ]));
+  table(byId('retire-stuck'), ['批次', '地址', '终端', '状态', '占用截止', '来源事件'],
+    report.blockers.flatMap(row => (row.addresses ?? [])
+      .filter(item => typeof item === 'object')
+      .map(item => [row.batch ?? '—', item.ip, item.client, word(item.state), item.until, item.event])),
+    '没有卡在池内的地址。');
+  table(byId('retire-isolation'),
+    ['批次', '允许窗口', '退池截止', '单独可行', '核对切换刻度', '最后占用退出'],
+    report.isolation.map(row => [
+      row.batch, `[${row.window[0]}, ${row.window[1]}]`, row.deadline,
+      word(row.feasible === null ? 'unchecked' : row.feasible ? 'yes' : 'no'),
+      row.switch ?? '—', row.drained ?? '窗口内未退完',
+    ]));
+  const missed = new Map();
+  for (const row of report.blockers.flatMap(item => item.events ?? [])) missed.set(row.event, row);
+  for (const row of attempt?.protected_missed ?? []) missed.set(row.event, row);
+  table(byId('retire-protected'), ['事件', '刻度', '终端', '操作', '应有答复'],
+    [...missed.values()].map(row => [row.event, row.tick, row.client, word(row.kind), 'ACK']),
+    '没有受保护请求被破坏。');
+}
