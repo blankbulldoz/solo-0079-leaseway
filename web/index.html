@@ -13,13 +13,18 @@
     <div class="identity"><span class="mark" aria-hidden="true">⊞</span><strong>租径</strong><span class="wordmark">LEASEWAY</span></div>
     <div class="header-context">网络作业 <span>/</span> DHCPv4 租约复盘</div>
     <button type="button" id="demo">打开园区示例</button>
+    <button type="button" id="demo-merge">打开换网合并示例</button>
   </header>
   <div class="shell">
     <aside class="rail" aria-label="录制和作用域">
       <label for="recording">录制</label>
       <select id="recording" disabled></select>
+      <label for="merge-select">换网合并</label>
+      <select id="merge-select" disabled></select>
       <label class="file" for="import">导入录制 <span aria-hidden="true">＋</span></label>
       <input class="visually-hidden" id="import" type="file" accept="application/json,.json">
+      <label class="file" for="import-merge">导入合并清单 <span aria-hidden="true">＋</span></label>
+      <input class="visually-hidden" id="import-merge" type="file" accept="application/json,.json">
       <div class="rail-divider"></div>
       <h2>作用域</h2>
       <div id="scopes" class="scope-list"></div>
@@ -29,7 +34,7 @@
       <p id="status" role="status" hidden></p>
       <section id="empty" class="empty">
         <h1>打开录制</h1>
-        <p>选择地址池、交换事件和监听窗口组成的 JSON 录制，或打开示例。</p>
+        <p>选择地址池、交换事件和监听窗口组成的 JSON 录制，或打开示例；也可打开两份录制组成的换网合并清单。</p>
       </section>
       <div id="work" hidden>
         <div class="heading"><div><p class="caption">当前录制</p><h1 id="caption"></h1></div><span id="horizon" class="range"></span></div>
@@ -38,6 +43,7 @@
           <button type="button" data-panel="attachment">中继附着</button>
           <button type="button" data-panel="evidence">监听证据</button>
           <button type="button" data-panel="compare">候选改动</button>
+          <button type="button" data-panel="merge">换网合并</button>
         </nav>
         <section id="replay" class="panel">
           <div id="metrics" class="metrics"></div>
@@ -82,6 +88,22 @@
             </div>
           </div>
           <div class="card"><div class="card-top"><h2>候选影响</h2><span id="comparison-summary" class="caption"></span></div><div id="differences" class="scroller"></div></div>
+        </section>
+        <section id="merge" class="panel" hidden>
+          <div class="card">
+            <div class="card-top"><div><h2>已校准来源</h2><p class="caption">各来源保持自己的作用域、事件和回放结果；合并只做派生投影。</p></div><span id="merge-summary" class="caption"></span></div>
+            <div id="merge-sources" class="scroller"></div>
+          </div>
+          <div class="card">
+            <div class="card-top"><h2>设备换网轨迹</h2><p class="caption">按租约有效期显示可确认身份、仍无凭证片段和旧地址实际释放时刻。</p></div>
+            <div id="merge-devices" class="scroller"></div>
+          </div>
+          <div class="card"><div class="card-top"><h2>换网与换标识</h2></div><div id="merge-changes" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>同一标签的互斥工单</h2><span id="merge-conflicts-summary" class="caption"></span></div><div id="merge-conflicts" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>仍无凭证的片段</h2></div><div id="merge-uncredentialed" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>工单覆盖与空白时段</h2></div><div id="merge-coverage" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>地址换主</h2></div><div id="merge-addresses" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>来源编号与重放复核</h2></div><div class="card-body"><div class="actions"><button type="button" id="merge-verify">复核来源编号与重放</button></div><div id="merge-proof" class="proof"></div></div></div>
         </section>
       </div>
     </main>

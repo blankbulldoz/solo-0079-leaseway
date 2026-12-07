@@ -1,6 +1,9 @@
+from leaseway.archive.encoding import digest
 from leaseway.archive.handoff import package, verify
 from leaseway.archive.store import ContentStore
 from leaseway.engine.replay import replay
+from leaseway.identity.link import analyze, verify as verify_identities
+from leaseway.identity.manifest import load_manifest, manifest_dict
 from leaseway.insight.addresses import address_history
 from leaseway.insight.capacity import extrema
 from leaseway.insight.comparison import compare
@@ -8,7 +11,7 @@ from leaseway.insight.evidence import listening_report
 from leaseway.insight.frames import frame
 from leaseway.insight.relays import attachment_report
 from leaseway.recording.document import load_recording
-from leaseway.recording.fields import address, integer, object_of
+from leaseway.recording.fields import address, integer
 
 
 class Workspace:
@@ -66,3 +69,37 @@ class Workspace:
     @staticmethod
     def verify(packet):
         return verify(packet)
+
+    def import_identities(self, raw):
+        manifest = load_manifest(raw)
+        key = self.store.save('identities', manifest_dict(manifest))
+        return self.identity_summary(key, manifest)
+
+    def catalogue_identities(self):
+        return [self.identity_summary(key, self.identity_manifest(key))
+                for key in self.store.list('identities')]
+
+    def identity_manifest(self, key):
+        return load_manifest(self.store.read('identities', key))
+
+    @staticmethod
+    def identity_summary(key, manifest):
+        return {'id': key, 'caption': manifest.caption, 'horizon': manifest.horizon,
+                'sources': [{'id': source.id, 'source': source.source, 'offset': source.offset,
+                             'window': [source.offset, source.end],
+                             'caption': source.recording.caption,
+                             'content_id': digest(source.recording.as_dict())}
+                            for source in manifest.sources],
+                'device_count': len(manifest.devices), 'ticket_count': len(manifest.tickets)}
+
+    def identities(self, key):
+        manifest = self.identity_manifest(key)
+        result, _ = analyze(manifest)
+        return {**self.identity_summary(key, manifest), **result}
+
+    def check_identities(self, key):
+        return verify_identities(self.identity_manifest(key))
+
+    @staticmethod
+    def verify_identities(packet):
+        return verify_identities(load_manifest(packet))

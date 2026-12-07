@@ -1,6 +1,6 @@
-import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderTimeline} from './views.js';
+import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderMerge, renderMergeProof, renderRelays, renderTimeline} from './views.js';
 
-const state = {recording: null, board: null, scope: null, tick: 0};
+const state = {recording: null, board: null, scope: null, tick: 0, merge: null, mergeReport: null};
 const api = async (url, options = {}) => {
   const response = await fetch(url, options);
   const value = await response.json();
@@ -35,6 +35,8 @@ async function loadBoard(id) {
   state.recording = id;
   state.board = board;
   state.tick = 0;
+  state.merge = null;
+  state.mergeReport = null;
   byId('seal').disabled = true;
   for (const key of ['history', 'relays', 'moves', 'expected', 'evidence-summary', 'differences', 'comparison-summary']) {
     byId(key).replaceChildren();
@@ -103,6 +105,52 @@ async function refreshRecordings() {
   }));
   byId('recording').disabled = records.length === 0;
 }
+async function refreshMerges() {
+  const catalogues = await api('/api/identities');
+  byId('merge-select').replaceChildren(...catalogues.map(entry => {
+    const option = document.createElement('option');
+    option.value = entry.id;
+    option.textContent = `${entry.caption} · ${entry.sources.length} 来源`;
+    return option;
+  }));
+  byId('merge-select').disabled = catalogues.length === 0;
+}
+async function importIdentities(data) {
+  const result = await api('/api/identities', jsonOptions(data));
+  await refreshMerges();
+  await loadMerge(result.id);
+  message(`已导入换网合并 ${result.caption}`);
+}
+async function loadMerge(id) {
+  const report = await api(`/api/identities/${id}/merge`);
+  state.merge = id;
+  state.mergeReport = report;
+  byId('merge-select').value = id;
+  byId('merge-proof').textContent = '尚未复核。';
+  renderMerge(report);
+  state.recording = null;
+  byId('caption').textContent = report.caption;
+  byId('horizon').textContent = `[0, ${report.horizon}) · ${report.sources.length} 份来源`;
+  byId('fingerprint').textContent = `合并摘要\n${id}`;
+  byId('scopes').replaceChildren(...report.sources.map(source => {
+    const item = document.createElement('div');
+    item.className = 'source-note';
+    const name = document.createElement('strong');
+    const detail = document.createElement('small');
+    name.textContent = `${source.id} · ${source.source}`;
+    detail.textContent = `[${source.window[0]}, ${source.window[1]}) · ${source.caption}`;
+    item.append(name, detail);
+    return item;
+  }));
+  byId('empty').hidden = true;
+  byId('work').hidden = false;
+  document.querySelectorAll('#tabs button').forEach(item => {
+    if (item.dataset.panel === 'merge') item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== 'merge'; });
+  message('已打开换网合并');
+}
 function download(name, data) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
@@ -113,13 +161,30 @@ function download(name, data) {
 byId('demo').addEventListener('click', async () => {
   try { await importRecording(await (await fetch('/examples/yard.json')).json()); } catch (error) { fail(error); }
 });
+byId('demo-merge').addEventListener('click', async () => {
+  try { await importIdentities(await (await fetch('/examples/identities.json')).json()); } catch (error) { fail(error); }
+});
 byId('import').addEventListener('change', async event => {
   const [file] = event.target.files;
   if (!file) return;
   try { await importRecording(JSON.parse(await file.text())); } catch (error) { fail(error); }
   event.target.value = '';
 });
+byId('import-merge').addEventListener('change', async event => {
+  const [file] = event.target.files;
+  if (!file) return;
+  try { await importIdentities(JSON.parse(await file.text())); } catch (error) { fail(error); }
+  event.target.value = '';
+});
+byId('merge-select').addEventListener('change', event => loadMerge(event.target.value).catch(fail));
 byId('recording').addEventListener('change', event => loadBoard(event.target.value).catch(fail));
+byId('merge-verify').addEventListener('click', async () => {
+  if (!state.merge) { message('先打开一份换网合并', true); return; }
+  try {
+    renderMergeProof(await api(`/api/identities/${state.merge}/verify`));
+    message('来源编号与重放复核通过');
+  } catch (error) { fail(error); }
+});
 byId('tick').addEventListener('input', async event => {
   state.tick = Number(event.target.value);
   await refreshFrame();
@@ -165,13 +230,14 @@ document.querySelectorAll('#tabs button').forEach(button => button.addEventListe
   button.setAttribute('aria-current', 'page');
   document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== button.dataset.panel; });
   if (button.dataset.panel === 'replay') draw();
+  if (button.dataset.panel === 'merge' && state.mergeReport) renderMerge(state.mergeReport);
 }));
 new ResizeObserver(() => {
   if (state.board && !byId('replay').hidden) draw();
 }).observe(byId('timeline'));
 (async () => {
   try {
-    await refreshRecordings();
+    await Promise.all([refreshRecordings(), refreshMerges()]);
     if (byId('recording').value) await loadBoard(byId('recording').value);
   } catch (error) { fail(error); }
 })();

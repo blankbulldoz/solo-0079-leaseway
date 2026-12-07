@@ -14,6 +14,14 @@ python3 -m leaseway --port 8179 --data .leaseway-data
 
 示例输入在 `examples/yard.json`。核心字段是 `scopes`、`attachments`、`events`、`windows` 和 `observations`。录制窗口为 `[0,horizon)`，事件由 `tick`、`seq` 全序。地址池范围、作用域 CIDR、中继线路和保留地址在导入时校验。监听覆盖范围也是半开区间。导入成功后会在数据目录中以规范 JSON 和 SHA-256 摘要保存。
 
+## 换网合并
+
+`examples/identities.json` 把两份已能分别回放的录制放进共同刻度：`examples/yard.json` 来自接入控制器（偏移 0），`examples/night.json` 来自客户端标识（偏移 26）。清单的 `devices[].tickets` 在 `[start,end)` 内把来源标签判给一台物理设备，同一设备可同时持有两个作用域的工单，同一标签也可在不同时段归于不同设备。
+
+打开“换网合并示例”或在侧栏选择合并清单。合并工作面按每段真实租约的有效期列出可确认身份、仍无凭证片段、旧地址实际释放时刻、地址换主，以及同一来源同一标签的互斥工单。冲突不选边，双方工单与命中租约的履历都保留。工单覆盖表把每个标签的空白时段单独列出。来源编号、事件数、决策数和重放摘要保持各自录制原样，可点击“复核来源编号与重放”重新计算。
+
+示例里还能看到两类边界：`cid-9a1` 在 31–38 刻度被两张互斥工单判给两台设备，冲突片段保留两边的工单与命中租约；同一标签在 40 刻度之后由“旧标识回收机”接替，归入设备 `recycled-9a1` 的新租约，因此同一标签跨设备的重用与同刻冲突是分开呈现的。
+
 ## 工作面
 
 - 地址池显示指定刻度的容量构成、地址履历和交换结果。
@@ -24,6 +32,8 @@ python3 -m leaseway --port 8179 --data .leaseway-data
 ## HTTP 入口
 
 `GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/handoffs` 和 `POST /api/handoffs/verify`。
+
+合并入口：`GET /api/identities`、`POST /api/identities`、`GET /api/identities/{id}/merge`、`GET /api/identities/{id}/verify` 和 `POST /api/identities/verify`。
 
 ## 验证边界
 

@@ -48,6 +48,9 @@ button:disabled { opacity: .5; cursor: default; }
 .scope-list { display: grid; gap: 6px; }
 .scope-list button { text-align: left; display: grid; min-height: 57px; }
 .scope-list button[aria-current=true] { background: #dcead9; border-color: #86ac90; box-shadow: inset 3px 0 var(--accent); }
+.source-note { display: grid; gap: 2px; padding: 7px 9px; background: var(--paper); border: 1px solid var(--border); border-radius: 5px; }
+.source-note small { font: 11px/1.45 var(--mono); color: var(--muted); }
+.source-note strong { font-size: 12px; overflow-wrap: anywhere; }
 .scope-list small, .fingerprint { font: 11px/1.5 var(--mono); color: var(--muted); }
 .fingerprint { margin-top: 20px; overflow-wrap: anywhere; }
 main { width: 100%; max-width: 1510px; padding: 22px clamp(16px, 3vw, 40px) 36px; }

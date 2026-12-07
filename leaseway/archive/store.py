@@ -10,7 +10,7 @@ from leaseway.errors import Invalid, Missing
 class ContentStore:
     def __init__(self, root):
         self.root = Path(root)
-        for group in ('recordings', 'handoffs'):
+        for group in ('recordings', 'handoffs', 'identities'):
             (self.root / group).mkdir(parents=True, exist_ok=True)
 
     def list(self, group):

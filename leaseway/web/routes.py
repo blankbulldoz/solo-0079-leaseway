@@ -12,6 +12,8 @@ STATIC = {
     '/words.js': ('web/words.js', 'text/javascript; charset=utf-8'),
     '/timeline.js': ('web/timeline.js', 'text/javascript; charset=utf-8'),
     '/examples/yard.json': ('examples/yard.json', 'application/json; charset=utf-8'),
+    '/examples/night.json': ('examples/night.json', 'application/json; charset=utf-8'),
+    '/examples/identities.json': ('examples/identities.json', 'application/json; charset=utf-8'),
 }
 
 
@@ -39,6 +41,20 @@ def route(workspace, method, target, payload):
             return 200, workspace.catalogue()
         if method == 'POST':
             return 201, workspace.import_recording(payload)
+    if path == '/api/identities':
+        if method == 'GET':
+            return 200, workspace.catalogue_identities()
+        if method == 'POST':
+            return 201, workspace.import_identities(payload)
+    if path == '/api/identities/verify' and method == 'POST':
+        return 200, workspace.verify_identities(payload)
+    if len(parts) == 4 and parts[:2] == ['api', 'identities'] and method == 'GET':
+        _, _, key, action = parts
+        match action:
+            case 'merge':
+                return 200, workspace.identities(key)
+            case 'verify':
+                return 200, workspace.check_identities(key)
     if path == '/api/handoffs/verify' and method == 'POST':
         return 200, workspace.verify(payload)
     if len(parts) == 3 and parts[:2] == ['api', 'handoffs'] and method == 'GET':

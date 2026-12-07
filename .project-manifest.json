@@ -50,6 +50,11 @@
       "id": "browser-workbench",
       "name": "浏览器工作台",
       "responsibility": "呈现地址池、附着、监听核对和候选结果"
+    },
+    {
+      "id": "identity-merge",
+      "name": "跨录制身份合并",
+      "responsibility": "按校准刻度和设备工单把多份只读录制接成合并复盘，区分已确认、未凭证、冲突和换主"
     }
   ],
   "workflows": [
@@ -228,6 +233,27 @@
         "规范化交接内录制",
         "重新执行对照并核验摘要"
       ]
+    },
+    {
+      "id": "identity-merge",
+      "name": "接起同一终端的换网经历",
+      "entry": "POST /api/identities 或浏览器合并工作面",
+      "success": "按租约有效期显示可确认身份、未凭证片段、旧地址实际释放与地址换主",
+      "failure": "来源编号、来源重放或冲突双方履历被改写时拒绝",
+      "verification": "示例合并含 1 段互斥工单和 1 段地址换主",
+      "module_ids": [
+        "identity-merge",
+        "recording-schema",
+        "read-models",
+        "content-handoff",
+        "http-boundary",
+        "browser-workbench"
+      ],
+      "steps": [
+        "规范化每份来源录制并保持各自重放",
+        "按工单边界切分租约身份与空白时段",
+        "保留冲突两边并独立复核来源编号"
+      ]
     }
   ],
   "complexity": {
@@ -241,7 +267,10 @@
       "双侧候选重放",
       "观测证据边界",
       "原子内容写入",
-      "交接独立重算"
+      "交接独立重算",
+      "跨录制校准刻度",
+      "工单驱动的身份区间切分",
+      "冲突保留与来源只读"
     ]
   }
 }
