@@ -91,3 +91,48 @@ export function renderComparison(report) {
     row.before.until, `${describeReply(row.after.reply, row.after.ip)} · ${word(row.after.reason)}`, row.after.until,
   ]), '候选没有改变交换结果。');
 }
+
+function verdictBlock(report) {
+  const block = document.createElement('div');
+  block.className = `verdict ${report.feasible ? 'verdict-ok' : 'verdict-bad'}`;
+  const title = document.createElement('strong');
+  title.textContent = report.feasible
+    ? `可以同时满足 · 共 ${report.total_demand} 项申请`
+    : `无法同时满足 · 共 ${report.total_demand} 项申请`;
+  const detail = document.createElement('span');
+  detail.textContent = report.feasible
+    ? '下列地址已在各组许可范围内完成互不重叠的分配，可逐地址核对。'
+    : `最小不足集合缺口 ${report.shortage.gap} 个地址：集合内联合可用地址少于需求，去掉其中任意一项即成立。`;
+  block.append(title, detail);
+  return block;
+}
+
+export function renderLaunch(report) {
+  const target = byId('launch-result');
+  target.replaceChildren(verdictBlock(report));
+  byId('launch-summary').textContent = `刻度 ${report.tick} · 计划摘要 ${report.plan_digest.slice(0, 12)}…`;
+  byId('launch-digest').textContent = `规范化计划 SHA-256\n${report.plan_digest}`;
+  const groupRows = report.groups.flatMap(group => {
+    const terminals = group.terminals.length
+      ? group.terminals.map(terminal => `${terminal.client} → ${terminal.ip}（${terminal.usable ? '保留空闲可用' : `${word(terminal.state)}不可用`}）`).join('；')
+      : '无';
+    const lines = [
+      [group.id, group.scope, group.demand, group.dynamic_free,
+       group.ranges.map(pair => `${pair[0]}–${pair[1]}`).join('，'), terminals],
+    ];
+    if (report.feasible) {
+      lines.push([`${group.id} 分配`, '', group.allocation.length, '', group.allocation.join('，') || '普通申请为 0', '']);
+    }
+    return lines;
+  });
+  const groupTable = document.createElement('div');
+  table(groupTable, ['上线组', '作用域', '普通需求', '动态余量', '许可地址范围', '专属终端'], groupRows);
+  target.append(groupTable);
+  if (!report.feasible) {
+    const shortage = document.createElement('div');
+    table(shortage, ['不足集合中的申请项', '作用域', '数量', '该项联合可用地址'], report.shortage.items.map(item => [
+      item.label, item.scope, item.amount, item.usable_addresses.join('，') || '无可用地址',
+    ]));
+    target.append(shortage);
+  }
+}

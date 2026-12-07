@@ -35,6 +35,7 @@
         <div class="heading"><div><p class="caption">当前录制</p><h1 id="caption"></h1></div><span id="horizon" class="range"></span></div>
         <nav aria-label="复盘工作面" id="tabs">
           <button type="button" data-panel="replay" aria-current="page">地址池</button>
+          <button type="button" data-panel="launch">同时上线</button>
           <button type="button" data-panel="attachment">中继附着</button>
           <button type="button" data-panel="evidence">监听证据</button>
           <button type="button" data-panel="compare">候选改动</button>
@@ -53,6 +54,27 @@
           <div class="card">
             <div class="card-top"><h2>地址履历</h2><form id="lookup"><label class="visually-hidden" for="ip">IPv4 地址</label><input id="ip" placeholder="IPv4 地址" required><button>查履历</button></form></div>
             <div id="history" class="scroller"></div>
+          </div>
+        </section>
+        <section id="launch" class="panel" hidden>
+          <div class="split">
+            <div class="card">
+              <div class="card-top"><h2>今晚同时上线申请</h2><button type="button" id="launch-example">填入核验示例</button></div>
+              <form id="launch-form" class="card-body">
+                <label for="tick-input">计划刻度（容量板任选刻度）</label>
+                <input id="tick-input" type="number" min="0" value="0" required>
+                <label for="groups-input">各组普通申请数量、可用地址范围与专属终端</label>
+                <textarea id="groups-input" rows="16" spellcheck="false" required></textarea>
+                <div class="actions"><button class="primary">核验能否同时满足</button><button type="button" id="launch-rerun">重跑同一输入</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-top"><h2>联合容量结论</h2><span id="launch-summary" class="caption"></span></div>
+              <div class="card-body">
+                <p id="launch-digest" class="proof"></p>
+                <div id="launch-result" class="scroller"></div>
+              </div>
+            </div>
           </div>
         </section>
         <section id="attachment" class="panel" hidden>

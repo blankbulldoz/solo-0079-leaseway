@@ -7,6 +7,7 @@ export const labels = {
   discover: '发现', select: '请求绑定', renew: '续租', decline: '拒用', release: '释放', timeout: '到期',
   missing: '预期答复未见', unknown: '覆盖外未知', confirmed: '确认一致', no_reply: '无预期答复',
   different: '答复有差异', unexpected: '额外答复', reply: '答复变化', lease: '租约变化', reason: '原因变化',
+  dynamic: '普通申请', reserved: '专属终端',
   ack: 'ACK', nak: 'NAK', offer: 'OFFER',
 };
 export const word = key => labels[key] ?? key ?? '—';

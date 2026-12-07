@@ -84,6 +84,12 @@ th, td { text-align: left; border-bottom: 1px solid #e6ebe3; padding: 8px 13px; 
 th { background: #f1f4ee; font-weight: 600; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
 .empty-row, .proof { padding: 11px 14px; color: var(--muted); margin: 0; }
+.verdict { display: grid; gap: 4px; padding: 13px 15px; border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--border); }
+.verdict strong { font-size: 15px; }
+.verdict span { color: var(--muted); font-size: 12px; }
+.verdict-ok { background: #e4eee4; border-color: #86ac90; }
+.verdict-bad { background: #f8e4df; border-color: #c98a7d; }
+.verdict-bad strong { color: #862d23; }
 .empty { padding: 30px; background: var(--paper); border: 1px solid var(--border); border-radius: 7px; }
 .empty p { margin-bottom: 0; color: var(--muted); }
 #status { margin: 0 0 10px; font-size: 13px; padding: 7px 10px; border-radius: 4px; background: #e4eee4; }

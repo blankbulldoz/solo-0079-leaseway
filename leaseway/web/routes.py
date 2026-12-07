@@ -12,6 +12,8 @@ STATIC = {
     '/words.js': ('web/words.js', 'text/javascript; charset=utf-8'),
     '/timeline.js': ('web/timeline.js', 'text/javascript; charset=utf-8'),
     '/examples/yard.json': ('examples/yard.json', 'application/json; charset=utf-8'),
+    '/examples/launch.json': ('examples/launch.json', 'application/json; charset=utf-8'),
+    '/examples/launch-plan.json': ('examples/launch-plan.json', 'application/json; charset=utf-8'),
 }
 
 
@@ -61,6 +63,8 @@ def route(workspace, method, target, payload):
             match action:
                 case 'compare':
                     return 200, workspace.compare(key, payload)
+                case 'launch-plan':
+                    return 200, workspace.launch_plan(key, payload)
                 case 'handoffs':
                     return 201, workspace.seal(key, payload)
     raise Missing('没有该入口')

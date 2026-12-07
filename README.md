@@ -17,13 +17,16 @@ python3 -m leaseway --port 8179 --data .leaseway-data
 ## 工作面
 
 - 地址池显示指定刻度的容量构成、地址履历和交换结果。
+- 同时上线在容量板任选刻度，录入各组普通申请数量、许可地址范围与专属终端：普通申请只能用组许可的动态地址，专属终端只能用自己的保留地址；已绑定、已提议、隔离中的地址和保留空闲都不计入新申请余量。用最大流判定几组能否同时满足，并给出可逐地址核对的互不重叠分配；不满足时给出一个最小不足申请集合（去掉其中任一项即成立）、联合可用地址与缺口。同一份规范化输入带 SHA-256 摘要，可直接重跑复核。
 - 中继附着显示未知、停用和正确附着的处理原因，并列出跨作用域绑定。
 - 监听证据只在有覆盖时把未观测到的预期答复标为缺失，覆盖外显示未知。
 - 候选改动支持作用域动态范围、保留规则和租期参数，分别重放基线和候选并输出差异。结果可封存为交接凭据，并在独立入口重新加载和复算。
 
 ## HTTP 入口
 
-`GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/handoffs` 和 `POST /api/handoffs/verify`。
+`GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/launch-plan`、`POST /api/recordings/{id}/handoffs` 和 `POST /api/handoffs/verify`。
+
+`examples/launch.json` 与 `examples/launch-plan.json` 是同时上线的验收示例：同一份三组规划在刻度 5 因一个隔离地址未释放而不满足，刻度 6 隔离到期后结论翻转为可满足，两次计算只改刻度。
 
 ## 验证边界
 

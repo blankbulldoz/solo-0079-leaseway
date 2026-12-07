@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "caption": "苇港园区 · 三组同时上线核验",
+  "horizon": 8,
+  "scopes": [
+    {
+      "id": "loom",
+      "cidr": "192.0.2.0/28",
+      "gateway": "192.0.2.1",
+      "ranges": [
+        [
+          "192.0.2.10",
+          "192.0.2.14"
+        ]
+      ],
+      "reserved": [
+        {
+          "ip": "192.0.2.14",
+          "client": "值守终端-甲"
+        }
+      ],
+      "lease_ticks": 6,
+      "offer_ticks": 2,
+      "hold_ticks": 3
+    }
+  ],
+  "attachments": [
+    {
+      "relay": "198.51.100.7",
+      "circuit": "织造楼",
+      "scope": "loom",
+      "enabled": true
+    }
+  ],
+  "events": [
+    {
+      "id": "e01",
+      "tick": 0,
+      "seq": 0,
+      "kind": "discover",
+      "client": "占用-10",
+      "relay": "198.51.100.7",
+      "circuit": "织造楼"
+    },
+    {
+      "id": "e02",
+      "tick": 1,
+      "seq": 0,
+      "kind": "select",
+      "client": "占用-10",
+      "relay": "198.51.100.7",
+      "circuit": "织造楼",
+      "ip": "192.0.2.10"
+    },
+    {
+      "id": "e03",
+      "tick": 2,
+      "seq": 0,
+      "kind": "discover",
+      "client": "拒用终端",
+      "relay": "198.51.100.7",
+      "circuit": "织造楼"
+    },
+    {
+      "id": "e04",
+      "tick": 3,
+      "seq": 0,
+      "kind": "decline",
+      "client": "拒用终端",
+      "relay": "198.51.100.7",
+      "circuit": "织造楼",
+      "ip": "192.0.2.11"
+    }
+  ],
+  "windows": [],
+  "observations": []
+}

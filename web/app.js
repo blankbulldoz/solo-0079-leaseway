@@ -1,6 +1,6 @@
-import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderTimeline} from './views.js';
+import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderLaunch, renderRelays, renderTimeline} from './views.js';
 
-const state = {recording: null, board: null, scope: null, tick: 0};
+const state = {recording: null, board: null, scope: null, tick: 0, launch: null, launchDigest: null};
 const api = async (url, options = {}) => {
   const response = await fetch(url, options);
   const value = await response.json();
@@ -44,6 +44,12 @@ async function loadBoard(id) {
   byId('horizon').textContent = `[0, ${state.board.horizon}) · ${state.board.event_count} 个事件`;
   byId('tick').max = state.board.horizon - 1;
   byId('tick').value = 0;
+  byId('tick-input').max = state.board.horizon - 1;
+  byId('launch-result').replaceChildren();
+  byId('launch-summary').textContent = '';
+  byId('launch-digest').textContent = '';
+  state.launch = null;
+  state.launchDigest = null;
   byId('fingerprint').textContent = `录制摘要\n${id}`;
   byId('scopes').replaceChildren(...state.board.scopes.map(scope => {
     const button = document.createElement('button');
@@ -148,6 +154,40 @@ byId('seal').addEventListener('click', async () => {
     const packet = await api(`/api/handoffs/${result.id}`);
     download(`leaseway-${result.id}.json`, packet);
     message('已下载可独立复核的交接凭据');
+  } catch (error) { fail(error); }
+});
+function launchPayload() {
+  return {tick: Number(byId('tick-input').value), groups: JSON.parse(byId('groups-input').value)};
+}
+async function submitLaunch() {
+  if (!state.recording) return;
+  const payload = launchPayload();
+  const report = await api(`/api/recordings/${state.recording}/launch-plan`, jsonOptions(payload));
+  state.launch = report.normalized_plan;
+  state.launchDigest = report.plan_digest;
+  renderLaunch(report);
+  message(report.feasible ? '联合容量核验通过：所有申请可同时满足' : '联合容量不足：已给出最小不足集合与缺口');
+}
+byId('launch-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  try { await submitLaunch(); } catch (error) { fail(error); }
+});
+byId('launch-rerun').addEventListener('click', async () => {
+  try {
+    if (!state.launch) { message('请先核验一次规划'); return; }
+    const report = await api(`/api/recordings/${state.recording}/launch-plan`, jsonOptions(state.launch));
+    renderLaunch(report);
+    message(report.plan_digest === state.launchDigest
+      ? '同一输入重跑完成：结论、分配与摘要一致'
+      : '重跑结果与上次摘要不一致');
+  } catch (error) { fail(error); }
+});
+byId('launch-example').addEventListener('click', async () => {
+  try {
+    const plan = await (await fetch('/examples/launch-plan.json')).json();
+    byId('tick-input').value = plan.tick;
+    byId('groups-input').value = JSON.stringify(plan.groups, null, 2);
+    message('已填入三组同时上线核验示例，可改刻度后重跑对比');
   } catch (error) { fail(error); }
 });
 byId('verify').addEventListener('change', async event => {
