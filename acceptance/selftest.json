@@ -1,0 +1,174 @@
+{
+  "suite": "leaseway-lease-ownership-selftest",
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "独立参考与种子确定性",
+      "status": "pass",
+      "detail": {
+        "seeded_digests": true,
+        "production_imports": {
+          "oracle.py": [],
+          "generator.py": [],
+          "checks.py": []
+        }
+      }
+    },
+    {
+      "name": "园区 192.0.2.10 边界基线通过",
+      "status": "pass",
+      "detail": {
+        "recording_id": "0653f419d279db6e369587052d39c9cd4c03b4e9446f790434e1ca3580df0dcb",
+        "history_events": [
+          "e01",
+          "e02",
+          "e02",
+          "e17",
+          "e18",
+          "e18"
+        ]
+      }
+    },
+    {
+      "name": "总量与 ACK 相同但所有者错误被拒绝",
+      "status": "pass",
+      "detail": {
+        "totals_equal": true,
+        "ack_count": 9,
+        "first_path": "frames.loom.t2.active[ip=192.0.2.10]",
+        "owner_findings": [
+          {
+            "path": "frames.loom.t2.active[ip=192.0.2.10]",
+            "kind": "owner",
+            "expected": {
+              "client": "车-18"
+            },
+            "observed": {
+              "client": "屏-26"
+            },
+            "detail": "192.0.2.10 的租约状态和到期相同，但所有者不同"
+          },
+          {
+            "path": "frames.loom.t2.active[ip=192.0.2.11]",
+            "kind": "owner",
+            "expected": {
+              "client": "屏-26"
+            },
+            "observed": {
+              "client": "车-18"
+            },
+            "detail": "192.0.2.11 的租约状态和到期相同，但所有者不同"
+          }
+        ]
+      }
+    },
+    {
+      "name": "无状态变更事件保留原到期语义",
+      "status": "pass",
+      "detail": {
+        "fixture": "03-offer-expiry-1",
+        "seed": 20261206003,
+        "samples": [
+          {
+            "event": "g002",
+            "tick": 3,
+            "kind": "discover",
+            "ip": "192.0.2.10",
+            "reason": "existing",
+            "observed_until": 5,
+            "state_changes": 0,
+            "original_until": 5,
+            "deadline_preserved": true,
+            "expired_at_original_tick": true,
+            "status": "ok",
+            "http_until": 5,
+            "http_agrees": true
+          },
+          {
+            "event": "g006",
+            "tick": 7,
+            "kind": "select",
+            "ip": "192.0.2.10",
+            "reason": "already_bound",
+            "observed_until": 12,
+            "state_changes": 0,
+            "original_until": 12,
+            "deadline_preserved": true,
+            "expired_at_original_tick": true,
+            "status": "ok",
+            "http_until": 12,
+            "http_agrees": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "延长无状态事件到期会被拒绝",
+      "status": "pass",
+      "detail": {
+        "violations": [
+          {
+            "event": "g002",
+            "tick": 3,
+            "kind": "discover",
+            "ip": "192.0.2.10",
+            "reason": "existing",
+            "observed_until": 5,
+            "state_changes": 0,
+            "original_until": 5,
+            "deadline_preserved": true,
+            "expired_at_original_tick": true,
+            "status": "violated",
+            "http_until": 8,
+            "http_agrees": false
+          },
+          {
+            "event": "g006",
+            "tick": 7,
+            "kind": "select",
+            "ip": "192.0.2.10",
+            "reason": "already_bound",
+            "observed_until": 12,
+            "state_changes": 0,
+            "original_until": 12,
+            "deadline_preserved": true,
+            "expired_at_original_tick": true,
+            "status": "violated",
+            "http_until": 15,
+            "http_agrees": false
+          }
+        ],
+        "first_path": "board.decisions[1].until"
+      }
+    },
+    {
+      "name": "多作用域原地址重叠正常通过",
+      "status": "pass",
+      "detail": {
+        "fixture": "05-scope-move-1",
+        "seed": 20261206005,
+        "overlaps": [
+          {
+            "event": "g006",
+            "tick": 4,
+            "client": "车-18",
+            "from": "loom",
+            "to": "meter",
+            "old_ip": "192.0.2.10",
+            "old_owner": "车-18",
+            "old_until": 9,
+            "new_ip": "203.0.113.10",
+            "new_owner": "车-18",
+            "new_until": 13,
+            "overlap_until": 9,
+            "preserved": true
+          }
+        ]
+      }
+    }
+  ]
+}

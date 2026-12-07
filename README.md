@@ -28,3 +28,7 @@ python3 -m leaseway --port 8179 --data .leaseway-data
 ## 验证边界
 
 生产流程验证使用示例录制、真实 HTTP 请求、浏览器工作面入口、候选双重重放及交接复核。正式自动化测试套件留待后续开发，`.project-runtime.json` 中标记为 `deferred`。
+
+租约所有者专项验收可单独运行，见 [acceptance/README.md](acceptance/README.md)：
+它经公开 HTTP 入口逐帧、逐地址核对所有者、来源事件和状态转换，并用独立参考
+重放判定。运行 `python3 -m acceptance` 会生成 `acceptance/report.md`。
