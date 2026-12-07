@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <link rel="icon" href="data:,">
+  <title>租径 · DHCPv6 前缀委派复盘</title>
+  <link rel="stylesheet" href="/screen.css">
+  <script type="module" src="/pd.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span class="mark" aria-hidden="true">⊞</span><strong>租径</strong><span class="wordmark">LEASEWAY</span></div>
+    <div class="header-context">网络作业 <span>/</span> DHCPv6 前缀委派复盘</div>
+    <button type="button" id="demo-fragment">打开大块碎片演练</button>
+    <button type="button" id="demo-sparse">打开 /32 稀疏样本</button>
+    <a class="masthead-link" href="/">← DHCPv4 租约入口</a>
+  </header>
+  <div class="shell">
+    <aside class="rail" aria-label="录制和聚合前缀">
+      <label for="recording">委派录制</label>
+      <select id="recording" disabled></select>
+      <label class="file" for="import">导入 PD 录制 <span aria-hidden="true">＋</span></label>
+      <input class="visually-hidden" id="import" type="file" accept="application/json,.json">
+      <div class="rail-divider"></div>
+      <h2>上游聚合前缀</h2>
+      <div id="pools" class="scope-list"></div>
+      <p id="fingerprint" class="fingerprint"></p>
+      <p class="rail-note">身份键：DUID + IAID。首选到期只转弃用，有效到期或释放才归还块。</p>
+    </aside>
+    <main>
+      <p id="status" role="status" hidden></p>
+      <section id="empty" class="empty">
+        <h1>打开前缀委派录制</h1>
+        <p>导入含上游聚合前缀与 request / renew / release 归一化事件的 JSON，或打开两个内置演练：小聚合碎片演练与 /32 稀疏委派样本。</p>
+      </section>
+      <div id="work" hidden>
+        <div class="heading"><div><p class="caption">当前 PD 录制</p><h1 id="caption"></h1></div><span id="horizon" class="range"></span></div>
+        <nav aria-label="PD 复盘工作面" id="tabs">
+          <button type="button" data-panel="pool" aria-current="page">委派供给与帧</button>
+          <button type="button" data-panel="identity">DUID / IAID 明细</button>
+        </nav>
+        <section id="pool" class="panel">
+          <div class="card">
+            <div class="card-top"><h2>各请求长度的剩余委派供给</h2><span id="supply-note" class="caption"></span></div>
+            <div id="supply" class="scroller"></div>
+          </div>
+          <div class="card timeline-card">
+            <div class="card-top"><h2>委派状态随刻度变化</h2><div id="pd-legend" aria-label="图例"></div></div>
+            <div id="pd-timeline" class="timeline"></div>
+            <div class="seek"><label for="tick">帧刻度 <output id="tick-label" for="tick"></output></label><input id="tick" type="range" min="0" value="0"></div>
+          </div>
+          <div class="split">
+            <div class="card"><div class="card-top"><h2>该帧持有委派（点击行查明细）</h2></div><div id="holders" class="scroller"></div></div>
+            <div class="card"><div class="card-top"><h2>该刻度委派事件</h2></div><div id="pd-exchanges" class="scroller"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-top"><h2>按 DUID + IAID 查询委派履历</h2>
+              <form id="lookup" class="lookup-form">
+                <input id="duid" placeholder="DUID，如 00:01:00:01:0d:00:b0:00" required>
+                <input id="iaid" placeholder="IAID，如 1100" inputmode="numeric" required>
+                <button>查履历</button>
+              </form>
+            </div>
+            <p class="empty-row">输入录制中的 DUID 与 IAID，或直接点击上方持有表行；结果在「DUID / IAID 明细」页签展示由谁持有、首选转弃用刻度与真正可复用刻度。</p>
+          </div>
+        </section>
+        <section id="identity" class="panel" hidden>
+          <div class="card">
+            <div class="card-top"><h2>DUID + IAID 委派明细</h2><span id="identity-summary" class="caption"></span></div>
+            <div class="card-body">
+              <form id="identity-form" class="lookup-form">
+                <label class="visually-hidden" for="identity-duid">DUID</label>
+                <input id="identity-duid" placeholder="DUID" required>
+                <label class="visually-hidden" for="identity-iaid">IAID</label>
+                <input id="identity-iaid" placeholder="IAID" inputmode="numeric" required>
+                <button class="primary">查询</button>
+              </form>
+            </div>
+            <div class="card-top"><h2>当前持有</h2></div>
+            <div id="identity-current" class="scroller"></div>
+            <div class="card-top"><h2>状态边界与源事件</h2></div>
+            <div id="identity-transitions" class="scroller"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -7,6 +7,7 @@ from leaseway.insight.comparison import compare
 from leaseway.insight.evidence import listening_report
 from leaseway.insight.frames import frame
 from leaseway.insight.relays import attachment_report
+from leaseway.pd.workspace import PdWorkspace
 from leaseway.recording.document import load_recording
 from leaseway.recording.fields import address, integer, object_of
 
@@ -14,6 +15,7 @@ from leaseway.recording.fields import address, integer, object_of
 class Workspace:
     def __init__(self, root):
         self.store = ContentStore(root)
+        self.pd = PdWorkspace(root)
 
     def import_recording(self, raw):
         recording = load_recording(raw)

@@ -106,3 +106,38 @@ textarea { width: 100%; font: 12px/1.5 var(--mono); resize: vertical; background
   .header-context, .fingerprint { display: none; }
   .masthead { padding-inline: 14px; }
 }
+
+/* DHCPv6 前缀委派入口与供给视图 */
+.masthead { flex-wrap: wrap; row-gap: 8px; }
+.masthead a.masthead-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 35px; padding: 5px 12px; border-radius: 5px;
+  color: #f0f7ef; background: #213e32; border: 1px solid #49685b;
+  font-size: 13px; text-decoration: none; white-space: nowrap;
+}
+.masthead a.masthead-link:hover { border-color: #adcf99; }
+.rail-note { margin: 14px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.lookup-form { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.lookup-form input { min-width: 150px; max-width: 260px; }
+#identity-form input { flex: 1 1 200px; }
+.mono { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.strong { font-weight: 700; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.boundary { color: var(--muted); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+  font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+.badge.state-ok { color: #276950; background: #e4eee4; border-color: #b9d2bd; }
+.badge.state-fragment { color: #8a5a17; background: #f6ead2; border-color: #e2c78d; }
+.badge.state-exhausted { color: #862d23; background: #f8e4df; border-color: #dfb3ab; }
+.supply-bar { width: 130px; height: 8px; border-radius: 999px; background: #e6ebe3; overflow: hidden; }
+.supply-bar i { display: block; height: 100%; border-radius: 999px; background: #87b18f; }
+.supply-bar i.state-fragment { background: #d5ac62; }
+.supply-bar i.state-exhausted { background: #a76658; }
+.holder-row { cursor: pointer; }
+.holder-row:hover td { background: #eef4ec; }
+.holder-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#supply table td:last-child, #supply table th:last-child { min-width: 130px; }
+@media(max-width: 580px) {
+  .lookup-form input { min-width: 0; flex: 1 1 140px; }
+  .supply-bar { width: 90px; }
+}

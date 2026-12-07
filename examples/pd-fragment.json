@@ -1,0 +1,380 @@
+{
+  "format": 1,
+  "family": "dhcpv6-pd",
+  "caption": "北郊汇聚 · 大块碎片演练",
+  "horizon": 28,
+  "prefixes": [
+    {
+      "id": "agg",
+      "cidr": "2001:db8:b000::/56",
+      "preferred_ticks": 5,
+      "valid_ticks": 15,
+      "lengths": [
+        58,
+        60
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "setup-a0",
+      "tick": 0,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:b0:00",
+      "iaid": 1100,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f0-0",
+      "tick": 0,
+      "seq": 1,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f0:01",
+      "iaid": 1200,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f0-1",
+      "tick": 0,
+      "seq": 2,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f0:02",
+      "iaid": 1201,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f0-2",
+      "tick": 0,
+      "seq": 3,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f0:03",
+      "iaid": 1202,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-a1",
+      "tick": 0,
+      "seq": 4,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:b0:01",
+      "iaid": 1101,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f1-0",
+      "tick": 0,
+      "seq": 5,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f1:01",
+      "iaid": 1210,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f1-1",
+      "tick": 0,
+      "seq": 6,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f1:02",
+      "iaid": 1211,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f1-2",
+      "tick": 0,
+      "seq": 7,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f1:03",
+      "iaid": 1212,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-a2",
+      "tick": 0,
+      "seq": 8,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:b0:02",
+      "iaid": 1102,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f2-0",
+      "tick": 0,
+      "seq": 9,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f2:01",
+      "iaid": 1220,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f2-1",
+      "tick": 0,
+      "seq": 10,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f2:02",
+      "iaid": 1221,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f2-2",
+      "tick": 0,
+      "seq": 11,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f2:03",
+      "iaid": 1222,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-a3",
+      "tick": 0,
+      "seq": 12,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:b0:03",
+      "iaid": 1103,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f3-0",
+      "tick": 0,
+      "seq": 13,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f3:01",
+      "iaid": 1230,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f3-1",
+      "tick": 0,
+      "seq": 14,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f3:02",
+      "iaid": 1231,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "setup-f3-2",
+      "tick": 0,
+      "seq": 15,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:f3:03",
+      "iaid": 1232,
+      "pool": "agg",
+      "length": 60
+    },
+    {
+      "id": "rel-f0-0",
+      "tick": 1,
+      "seq": 0,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f0:01",
+      "iaid": 1200,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:10::/60"
+    },
+    {
+      "id": "rel-f0-1",
+      "tick": 1,
+      "seq": 1,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f0:02",
+      "iaid": 1201,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:20::/60"
+    },
+    {
+      "id": "rel-f0-2",
+      "tick": 1,
+      "seq": 2,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f0:03",
+      "iaid": 1202,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:30::/60"
+    },
+    {
+      "id": "rel-f1-0",
+      "tick": 1,
+      "seq": 3,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f1:01",
+      "iaid": 1210,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:50::/60"
+    },
+    {
+      "id": "rel-f1-1",
+      "tick": 1,
+      "seq": 4,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f1:02",
+      "iaid": 1211,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:60::/60"
+    },
+    {
+      "id": "rel-f1-2",
+      "tick": 1,
+      "seq": 5,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f1:03",
+      "iaid": 1212,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:70::/60"
+    },
+    {
+      "id": "rel-f2-0",
+      "tick": 1,
+      "seq": 6,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f2:01",
+      "iaid": 1220,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:90::/60"
+    },
+    {
+      "id": "rel-f2-1",
+      "tick": 1,
+      "seq": 7,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f2:02",
+      "iaid": 1221,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:a0::/60"
+    },
+    {
+      "id": "rel-f2-2",
+      "tick": 1,
+      "seq": 8,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f2:03",
+      "iaid": 1222,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:b0::/60"
+    },
+    {
+      "id": "rel-f3-0",
+      "tick": 1,
+      "seq": 9,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f3:01",
+      "iaid": 1230,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:d0::/60"
+    },
+    {
+      "id": "rel-f3-1",
+      "tick": 1,
+      "seq": 10,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f3:02",
+      "iaid": 1231,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:e0::/60"
+    },
+    {
+      "id": "rel-f3-2",
+      "tick": 1,
+      "seq": 11,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:f3:03",
+      "iaid": 1232,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:f0::/60"
+    },
+    {
+      "id": "drill-fail-1",
+      "tick": 8,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:90:01",
+      "iaid": 2001,
+      "pool": "agg",
+      "length": 58
+    },
+    {
+      "id": "drill-renew-a0",
+      "tick": 10,
+      "seq": 0,
+      "kind": "renew",
+      "duid": "00:01:00:01:0d:00:b0:00",
+      "iaid": 1100,
+      "pool": "agg",
+      "prefix": "2001:db8:b000::/60"
+    },
+    {
+      "id": "drill-release-a2",
+      "tick": 13,
+      "seq": 0,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:00:b0:02",
+      "iaid": 1102,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:80::/60"
+    },
+    {
+      "id": "drill-win-b",
+      "tick": 14,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:90:02",
+      "iaid": 2002,
+      "pool": "agg",
+      "length": 58
+    },
+    {
+      "id": "drill-win-c",
+      "tick": 15,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:90:03",
+      "iaid": 2003,
+      "pool": "agg",
+      "length": 58
+    },
+    {
+      "id": "drill-win-d",
+      "tick": 16,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:90:04",
+      "iaid": 2004,
+      "pool": "agg",
+      "length": 58
+    },
+    {
+      "id": "drill-renew-c",
+      "tick": 20,
+      "seq": 0,
+      "kind": "renew",
+      "duid": "00:01:00:01:0d:00:90:03",
+      "iaid": 2003,
+      "pool": "agg",
+      "prefix": "2001:db8:b000:40::/58"
+    },
+    {
+      "id": "drill-win-e",
+      "tick": 25,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:00:90:05",
+      "iaid": 2005,
+      "pool": "agg",
+      "length": 58
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "family": "dhcpv6-pd",
+  "caption": "边网骨干 · /32 稀疏委派供给",
+  "horizon": 45,
+  "prefixes": [
+    {
+      "id": "agg",
+      "cidr": "2001:db8::/32",
+      "preferred_ticks": 20,
+      "valid_ticks": 60,
+      "lengths": [
+        48,
+        52,
+        56,
+        60,
+        64
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "s32-r0",
+      "tick": 0,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:00:00",
+      "iaid": 3100,
+      "pool": "agg",
+      "length": 48
+    },
+    {
+      "id": "s32-r1",
+      "tick": 0,
+      "seq": 1,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:00:01",
+      "iaid": 3101,
+      "pool": "agg",
+      "length": 48
+    },
+    {
+      "id": "s32-r2",
+      "tick": 0,
+      "seq": 2,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:00:02",
+      "iaid": 3102,
+      "pool": "agg",
+      "length": 48
+    },
+    {
+      "id": "s32-r3",
+      "tick": 0,
+      "seq": 3,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:00:03",
+      "iaid": 3103,
+      "pool": "agg",
+      "length": 48
+    },
+    {
+      "id": "s32-r4",
+      "tick": 0,
+      "seq": 4,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:00:04",
+      "iaid": 3104,
+      "pool": "agg",
+      "length": 48
+    },
+    {
+      "id": "s32-renew-r1",
+      "tick": 10,
+      "seq": 0,
+      "kind": "renew",
+      "duid": "00:01:00:01:0d:32:00:01",
+      "iaid": 3101,
+      "pool": "agg",
+      "prefix": "2001:db8:1::/48"
+    },
+    {
+      "id": "s32-release-r3",
+      "tick": 20,
+      "seq": 0,
+      "kind": "release",
+      "duid": "00:01:00:01:0d:32:00:03",
+      "iaid": 3103,
+      "pool": "agg",
+      "prefix": "2001:db8:3::/48"
+    },
+    {
+      "id": "s32-request-56",
+      "tick": 30,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:90:01",
+      "iaid": 3201,
+      "pool": "agg",
+      "length": 56
+    },
+    {
+      "id": "s32-request-64",
+      "tick": 35,
+      "seq": 0,
+      "kind": "request",
+      "duid": "00:01:00:01:0d:32:90:02",
+      "iaid": 3202,
+      "pool": "agg",
+      "length": 64
+    }
+  ]
+}
