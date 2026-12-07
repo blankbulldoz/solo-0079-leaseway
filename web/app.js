@@ -36,7 +36,7 @@ async function loadBoard(id) {
   state.board = board;
   state.tick = 0;
   byId('seal').disabled = true;
-  for (const key of ['history', 'relays', 'moves', 'expected', 'evidence-summary', 'differences', 'comparison-summary']) {
+  for (const key of ['history', 'relays', 'moves', 'expected', 'evidence-summary', 'differences', 'comparison-summary', 'origins']) {
     byId(key).replaceChildren();
   }
   state.scope = state.board.scopes[0].id;

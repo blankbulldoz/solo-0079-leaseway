@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "caption": "苇港园区 · 换线验收",
+  "horizon": 16,
+  "scopes": [
+    {
+      "id": "loom",
+      "cidr": "192.0.2.0/27",
+      "gateway": "192.0.2.1",
+      "ranges": [
+        ["192.0.2.10", "192.0.2.13"]
+      ],
+      "reserved": [
+        {"ip": "192.0.2.12", "client": "秤-07"}
+      ],
+      "lease_ticks": 7,
+      "offer_ticks": 2,
+      "hold_ticks": 3
+    },
+    {
+      "id": "meter",
+      "cidr": "203.0.113.0/27",
+      "gateway": "203.0.113.1",
+      "ranges": [
+        ["203.0.113.10", "203.0.113.13"]
+      ],
+      "reserved": [],
+      "lease_ticks": 8,
+      "offer_ticks": 3,
+      "hold_ticks": 4
+    }
+  ],
+  "attachments": [
+    {"relay": "198.51.100.7", "circuit": "织造楼", "scope": "loom", "enabled": true},
+    {"relay": "198.51.100.8", "circuit": "计量楼", "scope": "meter", "enabled": true}
+  ],
+  "events": [
+    {"id": "f01", "tick": 0, "seq": 0, "kind": "discover", "client": "车-18", "relay": "198.51.100.7", "circuit": "织造楼"},
+    {"id": "f02", "tick": 1, "seq": 0, "kind": "select", "client": "车-18", "relay": "198.51.100.7", "circuit": "织造楼", "ip": "192.0.2.10"},
+    {"id": "f03", "tick": 1, "seq": 1, "kind": "discover", "client": "秤-07", "relay": "198.51.100.7", "circuit": "织造楼"},
+    {"id": "f04", "tick": 2, "seq": 0, "kind": "select", "client": "秤-07", "relay": "198.51.100.7", "circuit": "织造楼", "ip": "192.0.2.12"},
+    {"id": "f05", "tick": 2, "seq": 1, "kind": "discover", "client": "屏-26", "relay": "198.51.100.7", "circuit": "织造楼"},
+    {"id": "f06", "tick": 4, "seq": 0, "kind": "discover", "client": "盒-05", "relay": "198.51.100.7", "circuit": "织造楼"},
+    {"id": "f07", "tick": 4, "seq": 1, "kind": "discover", "client": "盒-29", "relay": "198.51.100.7", "circuit": "织造楼"},
+    {"id": "f08", "tick": 4, "seq": 2, "kind": "discover", "client": "车-18", "relay": "198.51.100.8", "circuit": "计量楼"},
+    {"id": "f09", "tick": 5, "seq": 0, "kind": "select", "client": "车-18", "relay": "198.51.100.8", "circuit": "计量楼", "ip": "203.0.113.10"},
+    {"id": "f10", "tick": 5, "seq": 1, "kind": "renew", "client": "屏-26", "relay": "198.51.100.7", "circuit": "织造楼", "ip": "192.0.2.11"},
+    {"id": "f11", "tick": 8, "seq": 0, "kind": "renew", "client": "车-18", "relay": "198.51.100.7", "circuit": "织造楼", "ip": "192.0.2.10"},
+    {"id": "f12", "tick": 8, "seq": 1, "kind": "release", "client": "秤-07", "relay": "198.51.100.7", "circuit": "织造楼", "ip": "192.0.2.12"},
+    {"id": "f13", "tick": 12, "seq": 0, "kind": "discover", "client": "屏-41", "relay": "198.51.100.8", "circuit": "计量楼"}
+  ],
+  "windows": [
+    {"relay": "198.51.100.7", "circuit": "织造楼", "start": 0, "end": 5},
+    {"relay": "198.51.100.8", "circuit": "计量楼", "start": 4, "end": 6}
+  ],
+  "observations": [
+    {"event": "f01", "reply": "offer", "ip": "192.0.2.10"},
+    {"event": "f08", "reply": "offer", "ip": "203.0.113.10"},
+    {"event": "f09", "reply": "ack", "ip": "203.0.113.11"}
+  ]
+}

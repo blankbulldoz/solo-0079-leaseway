@@ -77,17 +77,55 @@ export function renderEvidence(report) {
   ]));
 }
 
+function causeText(cause) {
+  if (cause.kind === 'attachment') {
+    if (cause.effect === 'scope') {
+      return `${cause.relay} / ${cause.circuit} 归属 ${cause.from_scope} → ${cause.to_scope}`;
+    }
+    return `${cause.relay} / ${cause.circuit} ${word(cause.effect)}`;
+  }
+  if (cause.kind === 'pool') {
+    return `${cause.scope} · ${(cause.fields ?? []).map(word).join('、')}`;
+  }
+  return `${cause.scope} ${cause.ip} · ${cause.baseline.client ?? '空闲'} → ${cause.candidate.client ?? '空闲'}`;
+}
+
+function originText(origin) {
+  const support = word(origin.attestation);
+  const path = origin.paths
+    .map(chain => chain.slice(0, -1).join(' ← ') || '本条')
+    .join(' / ');
+  const root = origin.direct ? causeText(origin.config[0]) : origin.attribution ? word(origin.attribution) : '';
+  const claim = origin.support.observation
+    ? `实见 ${describeReply(origin.support.observation.reply, origin.support.observation.ip)}`
+    : origin.support.coverage === 'outside' ? '监听覆盖外' : '覆盖内无答复观察';
+  const baseline = origin.baseline_reply
+    ? `重放 ${describeReply(origin.baseline_reply.reply, origin.baseline_reply.ip)}`
+    : '重放无答复';
+  return `${origin.event} 「${origin.client}」 ${origin.kind} · ${baseline} · ${claim} · ${support}${root ? ` · ${root}` : ''}（经 ${path}）`;
+}
+
 export function renderComparison(report) {
   const name = report.patch.scope;
-  const old = report.baseline[name];
-  const next = report.candidate[name];
+  const old = name ? report.baseline[name] : null;
+  const next = name ? report.candidate[name] : null;
   const counts = Object.entries(report.count).map(([key, count]) => `${word(key)} ${count}`);
+  const roots = report.roots.map(cause => `改动 ${causeText(cause)}：${cause.affected.length} 个差异`);
+  const support = Object.entries(report.support)
+    .filter(([key]) => key !== 'origins')
+    .map(([key, value]) => `${word(key)} ${value}`);
   byId('comparison-summary').textContent = [
-    `最低动态可用 ${old.min_free} → ${next.min_free}`,
-    `绑定峰值 ${old.peak_bound} → ${next.peak_bound}`, ...counts,
-  ].join(' · ');
-  table(byId('differences'), ['事件', '刻度', '变化', '原方案', '原截止', '候选', '候选截止'], report.differences.map(row => [
+    old && next ? `最低动态可用 ${old.min_free} → ${next.min_free}` : null,
+    old && next ? `绑定峰值 ${old.peak_bound} → ${next.peak_bound}` : null,
+    ...counts, ...roots,
+    ...(support.length ? [`来源 ${support.join(' · ')}`] : []),
+  ].filter(Boolean).join(' · ');
+  table(byId('differences'), ['事件', '刻度', '变化', '原方案', '原截止', '候选', '候选截止', '原因'], report.differences.map(row => [
     row.event, row.tick, word(row.kind), `${describeReply(row.before.reply, row.before.ip)} · ${word(row.before.reason)}`,
     row.before.until, `${describeReply(row.after.reply, row.after.ip)} · ${word(row.after.reason)}`, row.after.until,
+    row.causes.map(causeText).join('; ') || word('scope_changed'),
   ]), '候选没有改变交换结果。');
+  table(byId('origins'), ['差异事件', '来源与凭据'], report.differences.flatMap(row =>
+    row.origins.map(origin => [row.event, originText(origin)])),
+  '没有需要追溯的来源事件。');
 }

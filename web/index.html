@@ -65,10 +65,11 @@
         <section id="compare" class="panel" hidden>
           <div class="split">
             <div class="card">
-              <div class="card-top"><h2>候选池设置</h2></div>
+              <div class="card-top"><h2>候选改动</h2></div>
               <form id="proposal" class="card-body">
-                <label for="patch">地址范围、保留规则和时长</label>
+                <label for="patch">地址范围、保留规则、时长、线路作用域或开关</label>
                 <textarea id="patch" rows="9" spellcheck="false" required></textarea>
+                <p class="caption">线路改动见 attachment，可与其他池字段同批提交。</p>
                 <div class="actions"><button class="primary">比较候选</button><button type="button" id="seal" disabled>下载交接凭据</button></div>
               </form>
             </div>
@@ -82,6 +83,7 @@
             </div>
           </div>
           <div class="card"><div class="card-top"><h2>候选影响</h2><span id="comparison-summary" class="caption"></span></div><div id="differences" class="scroller"></div></div>
+          <div class="card"><div class="card-top"><h2>差异来源追溯</h2><span class="caption">沿供应变化追到线路改动或未证实来源</span></div><div id="origins" class="scroller"></div></div>
         </section>
       </div>
     </main>
