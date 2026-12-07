@@ -11,7 +11,9 @@ STATIC = {
     '/views.js': ('web/views.js', 'text/javascript; charset=utf-8'),
     '/words.js': ('web/words.js', 'text/javascript; charset=utf-8'),
     '/timeline.js': ('web/timeline.js', 'text/javascript; charset=utf-8'),
+    '/drill.js': ('web/drill.js', 'text/javascript; charset=utf-8'),
     '/examples/yard.json': ('examples/yard.json', 'application/json; charset=utf-8'),
+    '/examples/handoff-drill.json': ('examples/handoff-drill.json', 'application/json; charset=utf-8'),
 }
 
 
@@ -41,6 +43,8 @@ def route(workspace, method, target, payload):
             return 201, workspace.import_recording(payload)
     if path == '/api/handoffs/verify' and method == 'POST':
         return 200, workspace.verify(payload)
+    if path == '/api/drills/run' and method == 'POST':
+        return 200, workspace.run_drill(payload)
     if len(parts) == 3 and parts[:2] == ['api', 'handoffs'] and method == 'GET':
         return 200, workspace.handoff(parts[2])
     if len(parts) == 4 and parts[:2] == ['api', 'recordings']:

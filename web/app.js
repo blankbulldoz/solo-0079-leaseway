@@ -1,6 +1,8 @@
 import {byId, renderComparison, renderEvidence, renderFrame, renderHistory, renderRelays, renderTimeline} from './views.js';
+import {renderDrill} from './drill.js';
 
 const state = {recording: null, board: null, scope: null, tick: 0};
+const drillState = {sequence: null, stageIndex: 0, opening: false};
 const api = async (url, options = {}) => {
   const response = await fetch(url, options);
   const value = await response.json();
@@ -21,6 +23,15 @@ function message(text, error = false) {
 }
 function fail(error) { message(error.message, true); }
 function currentScope() { return state.board.scopes.find(scope => scope.id === state.scope); }
+async function selectScope(id) {
+  state.scope = id;
+  document.querySelectorAll('#scopes button').forEach(item => item.setAttribute('aria-current', item.dataset.scope === state.scope));
+  byId('history').replaceChildren();
+  const scope = state.board?.scopes.find(item => item.id === id);
+  if (scope) byId('patch').value = JSON.stringify({scope: id, ranges: scope.ranges}, null, 2);
+  byId('seal').disabled = true;
+  await refreshFrame();
+}
 function draw() {
   const scope = currentScope();
   if (!scope) return;
@@ -55,14 +66,7 @@ async function loadBoard(id) {
     name.textContent = scope.id;
     prefix.textContent = scope.cidr;
     button.append(name, prefix);
-    button.addEventListener('click', () => {
-      state.scope = scope.id;
-      document.querySelectorAll('#scopes button').forEach(item => item.setAttribute('aria-current', item.dataset.scope === state.scope));
-      byId('history').replaceChildren();
-      byId('patch').value = JSON.stringify({scope: state.scope, ranges: scope.ranges}, null, 2);
-      byId('seal').disabled = true;
-      refreshFrame();
-    });
+    button.addEventListener('click', () => { selectScope(scope.id).catch(fail); });
     return button;
   }));
   byId('recording').value = id;
@@ -110,9 +114,13 @@ function download(name, data) {
   link.click();
   URL.revokeObjectURL(link.href);
 }
-byId('demo').addEventListener('click', async () => {
-  try { await importRecording(await (await fetch('/examples/yard.json')).json()); } catch (error) { fail(error); }
-});
+async function openYardDemo() {
+  try { await importRecording(await (await fetch('/examples/yard.json')).json()); }
+  catch (error) { fail(error); }
+}
+byId('demo').addEventListener('click', openYardDemo);
+byId('empty-yard').addEventListener('click', openYardDemo);
+byId('empty-drill').addEventListener('click', () => { openBuiltinDrill(); });
 byId('import').addEventListener('change', async event => {
   const [file] = event.target.files;
   if (!file) return;
@@ -160,11 +168,83 @@ byId('verify').addEventListener('change', async event => {
   } catch (error) { fail(error); }
   event.target.value = '';
 });
+function renderDrillView() {
+  if (!drillState.sequence) return;
+  renderDrill(drillState.sequence, {
+    stageIndex: drillState.stageIndex,
+    onStage: index => { drillState.stageIndex = index; renderDrillView(); },
+    onAnchor: goDrillAnchor,
+  });
+}
+async function openDrillScenario(scenario) {
+  if (drillState.opening) return;
+  drillState.opening = true;
+  try {
+    const sequence = await api('/api/drills/run', jsonOptions({scenario}));
+    drillState.sequence = sequence;
+    drillState.stageIndex = 0;
+    renderDrillView();
+    message(`已运行交接演练：${sequence.drill.caption}`);
+    // 把工况内嵌底账导入工作台，报告锚点可跳回同一录制的帧刻度与地址履历。
+    try {
+      const recording = await api('/api/recordings', jsonOptions(scenario.base));
+      await loadBoard(recording.id);
+    } catch (error) { fail(error); }
+    const visiblePanel = document.querySelector('.panel:not([hidden])');
+    if (visiblePanel?.id !== 'drill') {
+      document.querySelector('#tabs button[data-panel="drill"]').click();
+    }
+  } catch (error) {
+    fail(error);
+  } finally {
+    drillState.opening = false;
+  }
+}
+async function openBuiltinDrill() {
+  try {
+    const scenario = await (await fetch('/examples/handoff-drill.json')).json();
+    await openDrillScenario(scenario);
+  } catch (error) { fail(error); }
+}
+async function goDrillAnchor(anchor) {
+  document.querySelector('#tabs button[data-panel="replay"]').click();
+  if (!state.board) { message('底账尚未载入，无法回查帧与地址', true); return; }
+  if (anchor.scope && state.board.scopes.some(scope => scope.id === anchor.scope)
+      && state.scope !== anchor.scope) {
+    await selectScope(anchor.scope);
+  }
+  if (anchor.tick != null) {
+    state.tick = Math.max(0, Math.min(Number(byId('tick').max) || 0, Number(anchor.tick)));
+    byId('tick').value = state.tick;
+    await refreshFrame();
+  }
+  if (anchor.ip) {
+    byId('ip').value = anchor.ip;
+    try {
+      const report = await api(`/api/recordings/${state.recording}/address?scope=${encodeURIComponent(anchor.scope || state.scope)}&ip=${encodeURIComponent(anchor.ip)}`);
+      renderHistory(report);
+      byId('history').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    } catch (error) { fail(error); }
+  }
+}
+byId('drill-open').addEventListener('click', () => openBuiltinDrill());
+byId('drill-import').addEventListener('change', async event => {
+  const [file] = event.target.files;
+  if (!file) return;
+  try { await openDrillScenario(JSON.parse(await file.text())); }
+  catch (error) { fail(error); }
+  event.target.value = '';
+});
+byId('drill-reset').addEventListener('click', () => {
+  drillState.stageIndex = 0;
+  renderDrillView();
+});
 document.querySelectorAll('#tabs button').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('#tabs button').forEach(item => item.removeAttribute('aria-current'));
   button.setAttribute('aria-current', 'page');
   document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== button.dataset.panel; });
   if (button.dataset.panel === 'replay') draw();
+  if (button.dataset.panel === 'drill' && !drillState.sequence && !drillState.opening) openBuiltinDrill();
 }));
 new ResizeObserver(() => {
   if (state.board && !byId('replay').hidden) draw();

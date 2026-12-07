@@ -8,6 +8,9 @@ export const labels = {
   missing: '预期答复未见', unknown: '覆盖外未知', confirmed: '确认一致', no_reply: '无预期答复',
   different: '答复有差异', unexpected: '额外答复', reply: '答复变化', lease: '租约变化', reason: '原因变化',
   ack: 'ACK', nak: 'NAK', offer: 'OFFER',
+  exclusive_dynamic: '独占段分配', doubt_self_renewed: '存疑地址原机续租',
+  doubt_self_rebound: '存疑地址原机重绑', conflicted_occupancy: '冲突证据冻结',
+  uncertain_occupancy: '存疑占用拒给他人',
 };
 export const word = key => labels[key] ?? key ?? '—';
 export const colors = {

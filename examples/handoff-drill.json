@@ -1,0 +1,216 @@
+{
+  "format": 1,
+  "kind": "handoff_drill",
+  "id": "yard-handoff-r002",
+  "caption": "苇港园区 · DHCPv4 主备切换离线交接演练",
+  "description": "快照刻度 5 给出主节点状态；刻度 16 交割。loom 作用域完整水位只到 9（批次 B1 扩到 12），meter 水位到 12，xzone 独占作用域水位到 16。loom 主池 192.0.2.20–.26 中：.20 为已证实安全续租；.23 为缺口续期但租期无证据的存疑地址；.24 被两份互相冲突的片段夹住；.26 为水位外新绑定、仅有无期片段。独立作用域 xzone 的 10.30.0.10–.12 自 tick 10 起由备节点独占、主节点 tick 11 通告退池，交割后经专属工段线路的新申请应在该段正常分配。三个迟到批次分别演示水位扩大、绑定证实与冲突仲裁。",
+  "horizon": 24,
+  "snapshot_tick": 5,
+  "cutover_tick": 16,
+  "watermarks": {
+    "loom": 9,
+    "meter": 12,
+    "xzone": 16
+  },
+  "exclusive_ranges": [
+    {
+      "scope": "xzone",
+      "start": "10.30.0.10",
+      "end": "10.30.0.12",
+      "exclusive_from": 10,
+      "primary_withdraw_tick": 11,
+      "notice": "主节点退池通告 HW-02：独占段 10.30.0.10–10.30.0.12（xzone）移交备节点独占，主节点不再分配",
+      "notice_id": "HW-02"
+    }
+  ],
+  "base": {
+    "format": 1,
+    "caption": "苇港园区 · 主备交接底账（主节点完整租径）",
+    "horizon": 20,
+    "scopes": [
+      {
+        "id": "loom",
+        "cidr": "192.0.2.0/24",
+        "gateway": "192.0.2.1",
+        "ranges": [
+          ["192.0.2.20", "192.0.2.26"]
+        ],
+        "reserved": [],
+        "lease_ticks": 12,
+        "offer_ticks": 2,
+        "hold_ticks": 4
+      },
+      {
+        "id": "meter",
+        "cidr": "203.0.113.0/27",
+        "gateway": "203.0.113.1",
+        "ranges": [
+          ["203.0.113.10", "203.0.113.13"]
+        ],
+        "reserved": [],
+        "lease_ticks": 12,
+        "offer_ticks": 3,
+        "hold_ticks": 4
+      },
+      {
+        "id": "xzone",
+        "cidr": "10.30.0.0/24",
+        "gateway": "10.30.0.1",
+        "ranges": [
+          ["10.30.0.10", "10.30.0.12"]
+        ],
+        "reserved": [],
+        "lease_ticks": 12,
+        "offer_ticks": 2,
+        "hold_ticks": 4
+      }
+    ],
+    "attachments": [
+      {"relay": "10.20.0.1", "circuit": "织造主网", "scope": "loom", "enabled": true},
+      {"relay": "10.20.0.2", "circuit": "织造备线", "scope": "loom", "enabled": true},
+      {"relay": "10.20.0.9", "circuit": "专属工段", "scope": "xzone", "enabled": true},
+      {"relay": "203.0.113.2", "circuit": "计量楼", "scope": "meter", "enabled": true}
+    ],
+    "events": [
+      {"id": "b-l01", "tick": 0, "seq": 0, "kind": "discover", "client": "经编-01", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-l02", "tick": 1, "seq": 0, "kind": "select", "client": "经编-01", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.20"},
+      {"id": "b-m01", "tick": 1, "seq": 1, "kind": "discover", "client": "电表-09", "relay": "203.0.113.2", "circuit": "计量楼"},
+      {"id": "b-l03", "tick": 2, "seq": 0, "kind": "discover", "client": "整经-02", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-l04", "tick": 2, "seq": 1, "kind": "select", "client": "整经-02", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.21"},
+      {"id": "b-m02", "tick": 2, "seq": 2, "kind": "select", "client": "电表-09", "relay": "203.0.113.2", "circuit": "计量楼", "ip": "203.0.113.10"},
+      {"id": "b-l05", "tick": 3, "seq": 0, "kind": "discover", "client": "圆盘-04", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-l06", "tick": 3, "seq": 1, "kind": "select", "client": "圆盘-04", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.22"},
+      {"id": "b-m03", "tick": 3, "seq": 2, "kind": "discover", "client": "气表-11", "relay": "203.0.113.2", "circuit": "计量楼"},
+      {"id": "b-l07", "tick": 4, "seq": 0, "kind": "discover", "client": "验布-03", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-l08", "tick": 4, "seq": 1, "kind": "select", "client": "验布-03", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.23"},
+      {"id": "b-m04", "tick": 4, "seq": 2, "kind": "select", "client": "气表-11", "relay": "203.0.113.2", "circuit": "计量楼", "ip": "203.0.113.11"},
+      {"id": "b-l09", "tick": 5, "seq": 0, "kind": "discover", "client": "拉丝-05", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-l10", "tick": 5, "seq": 1, "kind": "select", "client": "拉丝-05", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.24"},
+      {"id": "b-l11", "tick": 5, "seq": 2, "kind": "discover", "client": "络筒-06", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-l12", "tick": 6, "seq": 0, "kind": "renew", "client": "经编-01", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.20"},
+      {"id": "b-l13", "tick": 7, "seq": 0, "kind": "discover", "client": "络筒-06", "relay": "10.20.0.1", "circuit": "织造主网"},
+      {"id": "b-m05", "tick": 7, "seq": 1, "kind": "renew", "client": "电表-09", "relay": "203.0.113.2", "circuit": "计量楼", "ip": "203.0.113.10"},
+      {"id": "b-l14", "tick": 8, "seq": 0, "kind": "select", "client": "络筒-06", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.25"},
+      {"id": "b-l15", "tick": 8, "seq": 1, "kind": "renew", "client": "整经-02", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.21"},
+      {"id": "b-l16", "tick": 9, "seq": 0, "kind": "renew", "client": "圆盘-04", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.22"},
+      {"id": "b-m06", "tick": 10, "seq": 0, "kind": "renew", "client": "气表-11", "relay": "203.0.113.2", "circuit": "计量楼", "ip": "203.0.113.11"},
+      {"id": "b-l18", "tick": 11, "seq": 0, "kind": "renew", "client": "验布-03", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.23"},
+      {"id": "b-l19", "tick": 12, "seq": 0, "kind": "renew", "client": "拉丝-05", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.24"},
+      {"id": "b-l21", "tick": 13, "seq": 0, "kind": "discover", "client": "专线-07", "relay": "10.20.0.2", "circuit": "织造备线"},
+      {"id": "b-l22", "tick": 13, "seq": 1, "kind": "select", "client": "专线-07", "relay": "10.20.0.2", "circuit": "织造备线", "ip": "192.0.2.26"},
+      {"id": "b-l20", "tick": 14, "seq": 0, "kind": "release", "client": "拉丝-05", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.24"}
+    ],
+    "windows": [],
+    "observations": []
+  },
+  "evidence": [
+    {
+      "id": "v-u23-renew-hint",
+      "tick": 11,
+      "scope": "loom",
+      "ip": "192.0.2.23",
+      "kind": "renew_hint",
+      "client": "验布-03",
+      "complete": false,
+      "source": "织造备线镜像到的 RENEW 片段，未见 ACK 与新租期",
+      "ref_event": "b-l18"
+    },
+    {
+      "id": "v-c24-lease-row",
+      "tick": 14,
+      "scope": "loom",
+      "ip": "192.0.2.24",
+      "kind": "binding_record",
+      "client": "拉丝-05",
+      "until": 24,
+      "complete": false,
+      "source": "主节点租约复制流的对账行（仍显示至 tick 24，缺释放对账）",
+      "ref_event": "b-l19"
+    },
+    {
+      "id": "v-c24-release-frag",
+      "tick": 14,
+      "scope": "loom",
+      "ip": "192.0.2.24",
+      "kind": "release_record",
+      "client": "拉丝-05",
+      "complete": false,
+      "source": "织造主网释放帧镜像片段（无事件序号，无法与租约行排序）",
+      "ref_event": "b-l20"
+    },
+    {
+      "id": "v-u26-binding-nounit",
+      "tick": 13,
+      "scope": "loom",
+      "ip": "192.0.2.26",
+      "kind": "binding_record",
+      "client": "专线-07",
+      "complete": false,
+      "source": "备线复制到的绑定条目，只有地址与终端，没有最终租期",
+      "ref_event": "b-l22"
+    }
+  ],
+  "workload": [
+    {"id": "w-safe-renew-20", "tick": 17, "seq": 0, "kind": "renew", "client": "经编-01", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.20"},
+    {"id": "w-stranger-uncertain-23", "tick": 17, "seq": 1, "kind": "renew", "client": "外来-庚", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.23"},
+    {"id": "w-doubt-renew-23", "tick": 18, "seq": 0, "kind": "renew", "client": "验布-03", "relay": "10.20.0.2", "circuit": "织造备线", "ip": "192.0.2.23"},
+    {"id": "w-stranger-uncertain-26", "tick": 18, "seq": 1, "kind": "renew", "client": "外来-辛", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.26"},
+    {"id": "w-doubt-renew-26", "tick": 18, "seq": 2, "kind": "renew", "client": "专线-07", "relay": "10.20.0.2", "circuit": "织造备线", "ip": "192.0.2.26"},
+    {"id": "wm-safe-renew-meter-10", "tick": 18, "seq": 3, "kind": "renew", "client": "电表-09", "relay": "203.0.113.2", "circuit": "计量楼", "ip": "203.0.113.10"},
+    {"id": "w-new-exclusive-zone", "tick": 19, "seq": 0, "kind": "discover", "client": "新工段-丙", "relay": "10.20.0.9", "circuit": "专属工段"},
+    {"id": "w-release-21", "tick": 19, "seq": 1, "kind": "release", "client": "整经-02", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.21"},
+    {"id": "wm-release-meter-11", "tick": 19, "seq": 2, "kind": "release", "client": "气表-11", "relay": "203.0.113.2", "circuit": "计量楼", "ip": "203.0.113.11"},
+    {"id": "w-select-exclusive-zone", "tick": 20, "seq": 0, "kind": "select", "client": "新工段-丙", "relay": "10.20.0.9", "circuit": "专属工段", "ip": "10.30.0.10"},
+    {"id": "w-stranger-conflict-24", "tick": 20, "seq": 1, "kind": "renew", "client": "外来-戊", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.24"},
+    {"id": "w-discover-reuse-21", "tick": 21, "seq": 0, "kind": "discover", "client": "补位-丁", "relay": "10.20.0.1", "circuit": "织造主网"},
+    {"id": "w-select-reuse-21", "tick": 22, "seq": 0, "kind": "select", "client": "补位-丁", "relay": "10.20.0.1", "circuit": "织造主网", "ip": "192.0.2.21"}
+  ],
+  "late_batches": [
+    {
+      "id": "B1",
+      "title": "补采织造楼 tick 10–12 完整记录，loom 水位 9→12",
+      "note": "完整区间扩大后，tick 11 对 .23 的续租及其按作用域租期算出的新截止成为可证明事实；tick 12 对 .24 的续租也进入完整账，但 tick 14 的释放仍是孤立片段。",
+      "watermarks": {"loom": 12},
+      "evidence": []
+    },
+    {
+      "id": "B2",
+      "title": "补传 .26 主节点租约表完整绑定凭据（含最终租期）",
+      "note": "不移动水位，只补入一条带最终租期 tick 25 的完整绑定记录，把 .26 从无期存疑升级为已证实绑定。",
+      "watermarks": {},
+      "evidence": [
+        {
+          "id": "v-late-proof-26",
+          "tick": 13,
+          "scope": "loom",
+          "ip": "192.0.2.26",
+          "kind": "binding_record",
+          "client": "专线-07",
+          "until": 25,
+          "complete": true,
+          "source": "主节点租约表补传：完整绑定凭据（事件 b-l22，租期至 tick 25）",
+          "ref_event": "b-l22"
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "补入 .24 tick 14 完整释放记录，仲裁冲突片段",
+      "note": "带事件序号的完整释放记录证明 .24 在 tick 14 已释放；先前租约行与释放帧的冲突由此仲裁，地址回到空闲池。",
+      "watermarks": {},
+      "evidence": [
+        {
+          "id": "v-late-release-24",
+          "tick": 14,
+          "scope": "loom",
+          "ip": "192.0.2.24",
+          "kind": "release_record",
+          "client": "拉丝-05",
+          "complete": true,
+          "source": "主节点释放日志补传：完整事件 b-l20（同刻 seq 0）",
+          "ref_event": "b-l20"
+        }
+      ]
+    }
+  ]
+}

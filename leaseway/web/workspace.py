@@ -1,6 +1,9 @@
 from leaseway.archive.handoff import package, verify
 from leaseway.archive.store import ContentStore
+from leaseway.drill import load_drill, run_sequence, run_stage
+from leaseway.drill.runner import diff_reports
 from leaseway.engine.replay import replay
+from leaseway.errors import Invalid
 from leaseway.insight.addresses import address_history
 from leaseway.insight.capacity import extrema
 from leaseway.insight.comparison import compare
@@ -66,3 +69,33 @@ class Workspace:
     @staticmethod
     def verify(packet):
         return verify(packet)
+
+    def run_drill(self, payload):
+        """运行离线主备交接工况。
+
+        请求体可以直接是工况 JSON，或 ``{"scenario": <工况>, "applied_batches": [...]}``。
+        不带 ``applied_batches`` 时返回初始视图与全部迟到批次阶段的完整序列；
+        带批次列表时返回该累计阶段及其相对上一阶段的归因变化。
+        """
+        if isinstance(payload, dict) and payload.get('kind') == 'handoff_drill':
+            scenario_raw, applied = payload, ()
+        elif isinstance(payload, dict) and isinstance(payload.get('scenario'), dict):
+            scenario_raw = payload['scenario']
+            applied = tuple(payload.get('applied_batches') or ())
+            if not all(isinstance(batch_id, str) for batch_id in applied):
+                raise Invalid('applied_batches 必须是批次编号字符串数组')
+        else:
+            raise Invalid('交接演练请求需提供工况对象或 {"scenario": ...}')
+        scenario = load_drill(scenario_raw)
+        if not applied:
+            return run_sequence(scenario)
+        known = {batch.id for batch in scenario.batches}
+        unknown = [batch_id for batch_id in applied if batch_id not in known]
+        if unknown:
+            raise Invalid(f'未知迟到记录批次：{", ".join(unknown)}')
+        current = run_stage(scenario, applied)
+        previous = run_stage(scenario, applied[:-1])
+        last_batch = next(batch for batch in scenario.batches if batch.id == applied[-1])
+        changes = diff_reports(previous, current, last_batch)
+        return {'mode': 'stage', 'drill': scenario.as_meta(),
+                'applied_batches': list(applied), 'report': current, 'changes': changes}

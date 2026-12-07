@@ -30,6 +30,10 @@
       <section id="empty" class="empty">
         <h1>打开录制</h1>
         <p>选择地址池、交换事件和监听窗口组成的 JSON 录制，或打开示例。</p>
+        <div class="empty-actions">
+          <button type="button" id="empty-drill" class="primary">打开主备交接演练</button>
+          <button type="button" id="empty-yard">打开园区示例</button>
+        </div>
       </section>
       <div id="work" hidden>
         <div class="heading"><div><p class="caption">当前录制</p><h1 id="caption"></h1></div><span id="horizon" class="range"></span></div>
@@ -38,6 +42,7 @@
           <button type="button" data-panel="attachment">中继附着</button>
           <button type="button" data-panel="evidence">监听证据</button>
           <button type="button" data-panel="compare">候选改动</button>
+          <button type="button" data-panel="drill">主备交接</button>
         </nav>
         <section id="replay" class="panel">
           <div id="metrics" class="metrics"></div>
@@ -82,6 +87,36 @@
             </div>
           </div>
           <div class="card"><div class="card-top"><h2>候选影响</h2><span id="comparison-summary" class="caption"></span></div><div id="differences" class="scroller"></div></div>
+        </section>
+        <section id="drill" class="panel" hidden>
+          <div class="card">
+            <div class="card-top">
+              <h2>离线主备交接工况 · 租径排演主备切换</h2>
+              <div class="drill-actions">
+                <button type="button" class="primary" id="drill-open">打开内置交接演练</button>
+                <label class="file" for="drill-import">载入工况 JSON <span aria-hidden="true">＋</span></label>
+                <input class="visually-hidden" id="drill-import" type="file" accept="application/json,.json">
+                <button type="button" id="drill-reset" hidden>回到初始视图</button>
+              </div>
+            </div>
+            <div id="drill-meta" class="card-body"></div>
+          </div>
+          <div id="drill-stagebar" class="drill-stagebar" aria-label="演练阶段"></div>
+          <div id="drill-timeline" class="card"></div>
+          <div id="drill-highlights" class="highlight-grid"></div>
+          <div class="card">
+            <div class="card-top"><h2>交割时刻 · 备节点地址处置</h2><span id="drill-dispo-summary" class="caption"></span></div>
+            <div id="drill-dispositions" class="scroller"></div>
+          </div>
+          <div class="card">
+            <div class="card-top"><h2>交割后实际到达备节点的续租 / 新申请 / 释放</h2><span id="drill-exchange-summary" class="caption"></span></div>
+            <div id="drill-exchanges" class="scroller"></div>
+          </div>
+          <div class="card">
+            <div class="card-top"><h2>补入迟到记录 · 重跑与结果变化归因</h2></div>
+            <div id="drill-batches" class="drill-batches"></div>
+            <div id="drill-changes" class="scroller"></div>
+          </div>
         </section>
       </div>
     </main>

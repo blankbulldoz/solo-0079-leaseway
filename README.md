@@ -20,10 +20,25 @@ python3 -m leaseway --port 8179 --data .leaseway-data
 - 中继附着显示未知、停用和正确附着的处理原因，并列出跨作用域绑定。
 - 监听证据只在有覆盖时把未观测到的预期答复标为缺失，覆盖外显示未知。
 - 候选改动支持作用域动态范围、保留规则和租期参数，分别重放基线和候选并输出差异。结果可封存为交接凭据，并在独立入口重新加载和复算。
+- 主备交接离线工况用快照刻度、各作用域完整接收水位、备节点独占段和片段证据，排演交割后的续租、新申请与释放；报告区分安全续租、存疑占用、冲突冻结和独占段新分配，补入迟到批次后逐批重跑并把变化归因为水位扩大、绑定证实或冲突仲裁，刻度与地址均可点回地址池帧和履历。
+
+## 主备交接演练
+
+内置可运行工况 `examples/handoff-drill.json`（含完整基础录制，三个作用域、三个迟到批次）：
+
+```bash
+# 内置验收：初始视图同时出现安全续租 / 存疑占用 / 冲突冻结 / 独占段新分配，
+# 外来终端拿不到存疑或冲突地址，且 B1/B2/B3 分别触发三类归因
+python3 -m leaseway.drill examples/handoff-drill.json --check
+# 输出 Markdown 交接报告与完整阶段序列 JSON（--stage 可选 initial/after:B1/after:B2/after:B3）
+python3 -m leaseway.drill examples/handoff-drill.json --md handoff-report.md --json sequence.json
+```
+
+启动工作台后打开「主备交接」页，会自动载入内置演练；也可用页内入口载入自己的工况 JSON。报告中的刻度芯片跳到对应作用域帧，地址芯片跳到地址履历。程序化入口：`POST /api/drills/run`，请求体为工况对象或 `{"scenario": {...}, "applied_batches": [...]}`；静态示例在 `/examples/handoff-drill.json`。
 
 ## HTTP 入口
 
-`GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/handoffs` 和 `POST /api/handoffs/verify`。
+`GET /api/recordings`、`POST /api/recordings`、`GET /api/recordings/{id}/board`、`GET /api/recordings/{id}/frame?scope=loom&tick=5`、`GET /api/recordings/{id}/address?scope=loom&ip=192.0.2.10`、`GET /api/recordings/{id}/relays`、`GET /api/recordings/{id}/evidence`、`POST /api/recordings/{id}/compare`、`POST /api/recordings/{id}/handoffs`、`POST /api/handoffs/verify` 和 `POST /api/drills/run`（静态工况 `/examples/handoff-drill.json`）。
 
 ## 验证边界
 
